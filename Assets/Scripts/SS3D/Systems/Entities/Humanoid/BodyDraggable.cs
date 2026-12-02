@@ -55,6 +55,7 @@ namespace SS3D.Systems.Entities.Humanoid
         private float _pulledSeconds;
         private bool _spinDamped;
 
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("SS3D", "SS3D0006:Body state goes through the body timeline", Justification = "Body network state Phase 2 moves this onto the body timeline.")]
         [SyncVar(OnChange = nameof(OnDraggerObjectChanged))]
         private NetworkObject _draggerObject;
 
@@ -74,6 +75,7 @@ namespace SS3D.Systems.Entities.Humanoid
         // Owner.
         private float _lastBreakFreeRequestAt = float.NegativeInfinity;
 
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("SS3D", "SS3D0006:Body state goes through the body timeline", Justification = "Body network state Phase 2 moves this onto the body timeline.")]
         [SyncVar]
         private HandSide _draggerHand;
 

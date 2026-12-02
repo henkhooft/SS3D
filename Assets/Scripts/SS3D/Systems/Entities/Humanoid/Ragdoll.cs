@@ -24,6 +24,7 @@ namespace SS3D.Systems.Entities.Humanoid
         private Transform _hips;
         private Transform _character;
         private Animator _animator; 
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("SS3D", "SS3D0006:Body state goes through the body timeline", Justification = "Body network state Phase 2 moves this onto the body timeline.")]
         private NetworkAnimator _networkAnimator; 
         private bool _networkAnimatorInitiallyEnabled;
         private HumanoidLivingController _humanoidLivingController; 
@@ -53,9 +54,11 @@ namespace SS3D.Systems.Entities.Humanoid
         private RagdollState _currentState;
 
         /// <summary>A knockdown's push away from the hit (<see cref="KnockdownPush"/>); ahead of the presentation it rides with.</summary>
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("SS3D", "SS3D0006:Body state goes through the body timeline", Justification = "Body network state Phase 2 moves this onto the body timeline.")]
         [SyncVar] private byte _knockdownPush;
         private bool _pushed;
 
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("SS3D", "SS3D0006:Body state goes through the body timeline", Justification = "Body network state Phase 2 moves this onto the body timeline.")]
         [SyncVar(OnChange = nameof(OnSyncPresentation))]
         private BodyPresentationState _presentation = BodyPresentationState.Locomotion;
 
@@ -363,6 +366,7 @@ namespace SS3D.Systems.Entities.Humanoid
             }
         }
 
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("SS3D", "SS3D0006:Body state goes through the body timeline", Justification = "Body network state Phase 2 moves this onto the body timeline.")]
         private void EnsureAnimatorCached()
         {
             if (_animator == null)
@@ -767,6 +771,7 @@ namespace SS3D.Systems.Entities.Humanoid
         /// <param name="isActive"> true if the network transform of the ragdoll parts should sync</param>
         /// <returns></returns>
         
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("SS3D", "SS3D0006:Body state goes through the body timeline", Justification = "The bone NetworkTransforms body network state Phase 1 replaces with RagdollPoseSync.")]
         private void ToggleSyncRagdoll(bool isActive)
         {
             if (_ragdollParts == null)

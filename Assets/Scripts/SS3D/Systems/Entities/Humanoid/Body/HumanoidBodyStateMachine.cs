@@ -22,12 +22,15 @@ namespace SS3D.Systems.Entities.Humanoid.Body
         public event Action<BodyState, BodyState> OnBodyStateChanged;
         public event Action<BodyCapabilities> OnCapabilitiesChanged;
 
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("SS3D", "SS3D0006:Body state goes through the body timeline", Justification = "Body network state Phase 2 moves this onto the body timeline.")]
         [SyncVar(OnChange = nameof(SyncPackedSnapshot))]
         private uint _packedSnapshot;
 
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("SS3D", "SS3D0006:Body state goes through the body timeline", Justification = "Body network state Phase 2 moves this onto the body timeline.")]
         [SyncVar(OnChange = nameof(SyncAimYaw))]
         private float _aimYaw;
 
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("SS3D", "SS3D0006:Body state goes through the body timeline", Justification = "Body network state Phase 2 moves this onto the body timeline.")]
         [SyncVar(OnChange = nameof(SyncAimPitch))]
         private float _aimPitch;
 
@@ -38,27 +41,34 @@ namespace SS3D.Systems.Entities.Humanoid.Body
         public float AimPitch => _aimPitch;
 
         /// <summary>Body-local strafe axis in gait units (walk 0.3, run 1.0); drives remote VelX.</summary>
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("SS3D", "SS3D0006:Body state goes through the body timeline", Justification = "Body network state Phase 2 moves this onto the body timeline.")]
         [SyncVar(OnChange = nameof(SyncMovementVelocity))]
         private float _movementVelX;
 
         /// <summary>Body-local forward axis in gait units (negative = backpedal); drives remote VelZ.</summary>
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("SS3D", "SS3D0006:Body state goes through the body timeline", Justification = "Body network state Phase 2 moves this onto the body timeline.")]
         [SyncVar(OnChange = nameof(SyncMovementVelocity))]
         private float _movementVelZ;
 
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("SS3D", "SS3D0006:Body state goes through the body timeline", Justification = "Body network state Phase 2 moves this onto the body timeline.")]
         [SyncVar(OnChange = nameof(SyncInjuredArmLeft))]
         private float _injuredArmLeft;
 
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("SS3D", "SS3D0006:Body state goes through the body timeline", Justification = "Body network state Phase 2 moves this onto the body timeline.")]
         [SyncVar(OnChange = nameof(SyncInjuredArmRight))]
         private float _injuredArmRight;
 
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("SS3D", "SS3D0006:Body state goes through the body timeline", Justification = "Body network state Phase 2 moves this onto the body timeline.")]
         [SyncVar(OnChange = nameof(SyncInjuredLeg))]
         private float _injuredLeg;
 
         /// <summary>Where the last flinch or stagger came from (<see cref="HitDirectionCode"/>). Ahead of the trigger it rides with.</summary>
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("SS3D", "SS3D0006:Body state goes through the body timeline", Justification = "Body network state Phase 2 moves this onto the body timeline.")]
         [SyncVar]
         private byte _hitDirection;
 
         /// <summary>The latest one-shot and its sequence together (<see cref="TriggerCode"/>).</summary>
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("SS3D", "SS3D0006:Body state goes through the body timeline", Justification = "Body network state Phase 2 moves this onto the body timeline.")]
         [SyncVar(OnChange = nameof(SyncTrigger))]
         private uint _trigger;
 
@@ -67,10 +77,12 @@ namespace SS3D.Systems.Entities.Humanoid.Body
         /// (procedural humanoid animation effort, Phase 5, decision 50). Server-set: the <c>procedural</c> console command, or
         /// <see cref="ProceduralAnimationSettings.OnByDefault"/> for every body that spawns.
         /// </summary>
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("SS3D", "SS3D0006:Body state goes through the body timeline", Justification = "Body network state Phase 2 moves this onto the body timeline.")]
         [SyncVar(OnChange = nameof(SyncProceduralBody))]
         private bool _proceduralBody;
 
         /// <summary>The owner's movement input (<see cref="MovementIntentCode"/>), for the other peers' procedural bodies.</summary>
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("SS3D", "SS3D0006:Body state goes through the body timeline", Justification = "Body network state Phase 2 moves this onto the body timeline.")]
         [SyncVar(OnChange = nameof(SyncMovementIntent))]
         private ushort _movementIntent = MovementIntentCode.None;
         /// <summary>The input peers act on now: the replicated one, once the body shown has moved up to it.</summary>

@@ -8,7 +8,7 @@ using UnityEngine;
 namespace SS3D.Tests.AssetAudit
 {
     /// <summary>
-    /// Ratchet for the SS3D analyzer (Tools/Analyzers, rules SS3D0001-SS3D0005; Documents/architecture/systems/analyzer-gate.md).
+    /// Ratchet for the SS3D analyzer (Tools/Analyzers, rules SS3D0001-SS3D0006; Documents/architecture/systems/analyzer-gate.md).
     /// Its rules are compile errors, so a grandfathered site carries a suppression at the site with its reason. This test
     /// reads source and counts the suppressions per rule: a count may only fall (tech-debt paydown Decision 8). When it
     /// falls, lower the stored number in the same PR so it can't creep back up.
@@ -19,6 +19,7 @@ namespace SS3D.Tests.AssetAudit
         /// Suppressions per rule on 2026-12-02, one per <c>[SuppressMessage]</c> or <c>#pragma warning disable</c>.
         /// SS3D0003: TECH_DEBT §1.12's reasoned scans, plus Systems/Testing until P8.1 moves it out. SS3D0004: the uGUI/TMP
         /// files. SS3D0005: third-party RuntimePreviewGenerator.
+        /// SS3D0006: the humanoid body's own channels, which body network state Phases 1 and 2 retire (allowlist reaches zero).
         /// </summary>
         private static readonly Dictionary<string, int> AllowedSuppressions = new()
         {
@@ -27,6 +28,7 @@ namespace SS3D.Tests.AssetAudit
             { "SS3D0003", 20 },
             { "SS3D0004", 10 },
             { "SS3D0005", 1 },
+            { "SS3D0006", 20 },
         };
 
         private static readonly Regex SuppressMessage = new(
