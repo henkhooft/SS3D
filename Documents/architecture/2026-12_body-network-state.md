@@ -231,7 +231,7 @@ The owner sends input per tick; the server and the owner both simulate it with F
   | 150 ms, 9 / 29 bots | 0 | 0.0 cm | 7.8 / 18.5 kB/s |
   | Nudge, cheat, loss | unchanged | | 2.7 kB/s |
 
-  Per observed walker about 0.57 kB/s instead of 4.2 kB/s with forwarding, and the client's reconcile+replay with 30 walkers drops from 4.4 ms to 0.28 ms. A contact correction is a few centimetres that the graphic smoothing absorbs, not a snap. The owner's second feel test is still to come.
+  Per observed walker about 0.57 kB/s instead of 4.2 kB/s with forwarding, and the client's reconcile+replay with 30 walkers drops from 4.4 ms to 0.28 ms. A contact correction is a few centimetres that the graphic smoothing absorbs, not a snap. Second feel test (2026-12-04): the owner found running into the bots "working quite fine".
 - **Input:** movement intent, sprint, aim, combat mode, jump or push-off. Everything else the owner sends today as a position or velocity goes away.
 - **Replicated state:** position, velocity, floating and support state, the Downed crawl.
 - **Moves into the simulated step:** wind and zero-G drift (`Ragdoll.Wind`, `HumanoidSpaceSupport`), the Downed fall's root motion, sprint drain. [Atmos edge flow](2026-11_atmos-edge-flow.md) already notes wind must move.
