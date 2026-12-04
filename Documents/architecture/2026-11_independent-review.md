@@ -272,6 +272,10 @@ Settled with the owner in a grilling session, 2026-11-17.
       partial file or type that only dodges a size limit (§1.9), and any guardrail raise. A maintainer's
       `review-waived` is the only way to accept a raise. Taste calls with no named rule stay notes, which
       keeps re-runs converging (decision 28).
+    - **The skill was rewritten around it.** One **The bar** section holds every blocker kind with what
+      confirms it, plus the noted and dropped buckets, and every pass-1 brief carries it whole. **Verdicts**
+      sits beside the dimensions, which are renamed for what they now judge: Gameplay fit, Architecture,
+      Correctness, Scope and size. The briefing gains a **Deliveries** section.
 
 ## Phases
 
