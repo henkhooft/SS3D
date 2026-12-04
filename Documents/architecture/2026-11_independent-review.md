@@ -2,7 +2,7 @@
 > Touches systems: docs governance (`.claude/skills/`, `CONTRIBUTING.md`, `.github/PULL_REQUEST_TEMPLATE.md`), CI (`.github/workflows/`, Phase 3 only)
 > Status: in-progress
 
-**Progress:** Phase 1 done (the `independent-review` skill). Phase 2 pilot run twice (v1 and the four-dimension v2) on RE-SS3D/SS3D#1529, #1530, #1532 and #1534, and marked by the owner. **Go**, owner, 2026-11-18: the skill is the loop's stage-5 gate (`2026-11_autonomous-dev-loop.md`); Phase 3 CI waits for Playtest 1. EditMode for trusted authors' fork PRs merged separately (RE-SS3D/SS3D#1542, decision 22). Since 2026-11-30 the output is a review comment backed by a local briefing (decision 23). Since 2026-12-01 it sets a required **Independent review** check (decisions 27–29), which a develop-only push keeps (decision 32).
+**Progress:** Phase 1 done (the `independent-review` skill). Phase 2 pilot run twice (v1 and the four-dimension v2) on RE-SS3D/SS3D#1529, #1530, #1532 and #1534, and marked by the owner. **Go**, owner, 2026-11-18: the skill is the loop's stage-5 gate (`2026-11_autonomous-dev-loop.md`); Phase 3 CI waits for Playtest 1. EditMode for trusted authors' fork PRs merged separately (RE-SS3D/SS3D#1542, decision 22). Since 2026-11-30 the output is a review comment backed by a local briefing (decision 23). Since 2026-12-01 it sets a required **Independent review** check (decisions 27–29), which a develop-only push keeps (decision 32). Since 2026-12-04 unrelated work bundled into one PR is a blocker (decision 34); the regression re-run for it is open.
 
 # Independent review (Nov 2026)
 
@@ -228,6 +228,28 @@ Settled with the owner in a grilling session, 2026-11-17.
       of a PR is full, later ones scoped (decision 28).
     - **One Telegram message per PR**, edited as it moves (opened, review queued, verdict); a new message only
       when something needs the owner: a red verdict, a failed post, the daily cap.
+34. **Bundled deliveries block** (owner, 2026-12-04, after RE-SS3D/SS3D#1569 and #1615). Both reviews rated
+    scope 🟡 and went on: #1615 carried about ten features (select/move, room tool, wall panels, free
+    rotation, dual-grid walls and maps, auto-pause, a colour pass) in 11,654 lines, and #1569 put a UI bible,
+    a floor shader, Quickplay and repo-root research notes beside ~12k lines of procedural animation in
+    ~50,700 lines. The risk route read about 2,000–2,900 lines of each, so most of the code got no read from
+    anyone but the human approver, and splitting was only a suggestion under **Not reviewed**. The owner
+    doesn't want many mini PRs, so the rule targets unrelated work, not size:
+    - Step 2 groups the **whole** diff into deliveries, each with its files, counted lines and spec. Several
+      steps of one plan or effort are one delivery; refactors, tests and doc syncs the main change needs
+      belong to it.
+    - A delivery is **extra** when another spec (or none) covers it, the main delivery doesn't need it, and
+      it is substantial: over about 300 counted lines of runtime code, its own player-visible behaviour, or an
+      artifact outside the spec (a UI bible, a shader set, research notes). One confirmed blocker lists every
+      extra delivery and the split. It is settled by splitting or by a maintainer's `review-waived`.
+    - Raising a guardrail (a class-size entry, the folder-cycle cap, a suppression count) is a **Decision for
+      you**, not a smaller thing: the [tech-debt register](TECH_DEBT.md) found five class-size raises in three
+      weeks, each absorbing growth nobody had questioned.
+
+    The same two reviews under-applied the existing bar: #1569's `CmdSetThrowReady` stores any value the owner
+    sends and poses the server's hit zones, and #1615's `ClearCells` / `MoveCells` skip the sandbox deny list.
+    Both are authority breaks the bar already names, and both went out as questions or smaller things. The
+    two PRs join the regression set with these three blockers as the expected result. The re-run is open.
 
 ## Phases
 
@@ -304,6 +326,11 @@ valid blocker is still found, and any new false-positive blockers.
   #1575/#1576-style PRs show whether confirmed defects now land as blockers. First scoped re-run, RE-SS3D/SS3D#1580
   round 2 (24 counted lines): inline route, 2 minutes, about 110k new input, 39k output and 2M cache reads,
   against 720k, 135k and 19M for #1576's full re-run. It carried round 1's points as answered or still open.
+- **2026-12-04, bundled deliveries** (decision 34): not re-run yet. RE-SS3D/SS3D#1569 and #1615 join the
+  set. Expected: #1615 blocks on its bundled deliveries (at least the dual-grid walls and maps apart from the
+  editor tools) and on the sandbox deny-list bypass; #1569 on its bundled deliveries (UI bible, floor shader,
+  Quickplay, research notes) and on `CmdSetThrowReady`. The rest of the set should keep its blockers and gain
+  no scope blocker: none of the five pilot PRs bundles unrelated work.
 
 ## Risks
 
