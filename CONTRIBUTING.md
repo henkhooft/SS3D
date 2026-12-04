@@ -67,12 +67,14 @@ The rules agents follow apply to you as well. The ones that cost the most when b
 
 ## What a mergeable PR looks like
 
-- **One delivery**: one feature or fix, or several steps of one plan or effort. Refactors, tests and doc syncs
-  the change needs belong with it; unrelated work doesn't. Something that could ship and be reverted on its own,
-  under another plan or none (over about 300 lines of runtime code, a player-visible behaviour of its own, or a
-  separate doc, tool or research artifact), goes in its own PR: the **Independent review** check fails on bundled
-  deliveries ([decision 34](Documents/architecture/2026-11_independent-review.md#decisions)). No stray Unity
-  reserialization or generated churn either.
+- **One delivery**: one feature, fix or refactor, or several steps of one plan or effort, at any size. Refactors,
+  tests and doc syncs the change needs belong with it; unrelated work doesn't. Another feature or behaviour change,
+  or a separate doc, tool or research artifact, goes in its own PR, however small. A small fix to a bug in a system
+  you're already changing may ride along. No stray files either: notes or reports at the repo root, scratch files,
+  Unity reserialization of assets you didn't change, generated churn. The **Independent review** check fails on
+  bundled deliveries, stray files, and new tech debt of a kind the [register](Documents/architecture/TECH_DEBT.md)
+  names, such as a second writer of state that has an owner
+  ([decisions 34–35](Documents/architecture/2026-11_independent-review.md#decisions)).
 - **Matches its design doc**, or the PR says where it deviates and the system map or effort records it.
 - **Docs synced** (step 6).
 - **Validated** with the targeted checks above. Anything networked works for host, dedicated server and a

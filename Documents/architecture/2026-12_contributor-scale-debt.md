@@ -47,7 +47,7 @@ Proposed by the agent; the owner confirms or overrides them in [Open questions](
 
 1. **Rank by growth, not by size.** An item goes first when every new feature or contributor makes it worse (central files, missing gates). Large debt that stays still (Map Editor authority, condemned UI, Addressables) waits.
 2. **Gates before refactors.** Phases A and B land before C–H, so the refactors are reviewed and tested by gates that work.
-3. **A ratchet records today's exact size, with no slack** (owner, 2026-12-04). The 10 % slack let mega-classes creep up a few lines at a time until an entry was raised over growth nobody had questioned. Now a listed type that grows by one line fails G3 until its entry is raised in the same PR. The review lists every raise under **Decisions for you** (review decision 34). A type that shrinks by more than 50 lines must lower its entry, so room to regrow can't pile up; smaller shrinks don't force an edit, so the test file doesn't conflict on every touch.
+3. **A ratchet records today's exact size, with no slack** (owner, 2026-12-04). The 10 % slack let mega-classes creep up a few lines at a time until an entry was raised over growth nobody had questioned. Now a listed type that grows by one line fails G3 until its entry is raised in the same PR. The review blocks every raise until a maintainer waives it with `review-waived` (review decision 35). A type that shrinks by more than 50 lines must lower its entry, so room to regrow can't pile up; smaller shrinks don't force an edit, so the test file doesn't conflict on every touch.
 4. **Extend by adding a file, not by editing a list.** A new item, device, automation step or body event adds files in its own folder. Central lists are generated or found by reflection, and a CI check fails when a generated list is stale.
 5. **One writer per piece of state** (the November Decision 2, still in force). Phases D and F finish what its Phase 4 started.
 6. **One PR per phase item, behaviour-preserving, with a characterization test first** (November Decision 6). Several items of one phase may share a PR when they touch the same files. That is one delivery under review decision 34.
@@ -73,7 +73,7 @@ A and B can run in parallel. C, D, E and I can run in parallel once their depend
 
 ### Phase A — Guardrails that hold
 
-- **A1 — Bundled deliveries block the review.** Done on this branch: [independent-review](2026-11_independent-review.md) decision 34, the skill's step 2 deliveries list and blocker bar, plus `CONTRIBUTING.md` and the PR template. Open: re-run the regression set with RE-SS3D/SS3D#1569 and #1615 added.
+- **A1 — The review blocks bundled deliveries, stray files and named tech debt, and takes a stand instead of asking.** Done on this branch: [independent-review](2026-11_independent-review.md) decisions 34–35, the skill's deliveries list, verdicts and blocker bar, plus `CONTRIBUTING.md` and the PR template. Open: re-run the regression set with RE-SS3D/SS3D#1569 and #1615 added.
 - **A2 — Class-size ratchet.**
   - `ClassSizeRatchetTests` sums every file that declares `partial class X` toward X. A file no longer counts only toward its first type, so `ThrowReadyState` can't hide `CombatInteractionNetwork.Throw.cs`.
   - Add or correct entries at the real sizes:
@@ -244,4 +244,4 @@ Deferred, not dropped. These stay in the [November paydown](2026-11_tech-debt-pa
 
 Settled on 2026-12-04: the ratchet slack goes (Decision 3); `pr-smoke` runs automatically on every PR (B1); body events keep a closed enum with self-registered handlers (C4, the owner deferred to the agent); the armor/stun difference is probably not intended, and waits for the armor tuning pass (I2).
 
-1. **Scope threshold (A1):** when the review decides whether unrelated work in a PR blocks the merge, is ~300 counted lines of runtime code the right size for "substantial"?
+None. The A1 scope threshold was replaced by review decision 35 (2026-12-04): size never decides, an unrelated feature or artifact blocks at any size, and a coherent change stays one PR at any size.

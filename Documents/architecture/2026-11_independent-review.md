@@ -2,7 +2,7 @@
 > Touches systems: docs governance (`.claude/skills/`, `CONTRIBUTING.md`, `.github/PULL_REQUEST_TEMPLATE.md`), CI (`.github/workflows/`, Phase 3 only)
 > Status: in-progress
 
-**Progress:** Phase 1 done (the `independent-review` skill). Phase 2 pilot run twice (v1 and the four-dimension v2) on RE-SS3D/SS3D#1529, #1530, #1532 and #1534, and marked by the owner. **Go**, owner, 2026-11-18: the skill is the loop's stage-5 gate (`2026-11_autonomous-dev-loop.md`); Phase 3 CI waits for Playtest 1. EditMode for trusted authors' fork PRs merged separately (RE-SS3D/SS3D#1542, decision 22). Since 2026-11-30 the output is a review comment backed by a local briefing (decision 23). Since 2026-12-01 it sets a required **Independent review** check (decisions 27–29), which a develop-only push keeps (decision 32). Since 2026-12-04 unrelated work bundled into one PR is a blocker (decision 34); the regression re-run for it is open.
+**Progress:** Phase 1 done (the `independent-review` skill). Phase 2 pilot run twice (v1 and the four-dimension v2) on RE-SS3D/SS3D#1529, #1530, #1532 and #1534, and marked by the owner. **Go**, owner, 2026-11-18: the skill is the loop's stage-5 gate (`2026-11_autonomous-dev-loop.md`); Phase 3 CI waits for Playtest 1. EditMode for trusted authors' fork PRs merged separately (RE-SS3D/SS3D#1542, decision 22). Since 2026-11-30 the output is a review comment backed by a local briefing (decision 23). Since 2026-12-01 it sets a required **Independent review** check (decisions 27–29), which a develop-only push keeps (decision 32). Since 2026-12-04 the review takes a stand instead of asking the owner, and blocks unrelated work, stray files and new tech debt of a named kind (decisions 34–35); the regression re-run for them is open.
 
 # Independent review (Nov 2026)
 
@@ -238,18 +238,40 @@ Settled with the owner in a grilling session, 2026-11-17.
     - Step 2 groups the **whole** diff into deliveries, each with its files, counted lines and spec. Several
       steps of one plan or effort are one delivery; refactors, tests and doc syncs the main change needs
       belong to it.
-    - A delivery is **extra** when another spec (or none) covers it, the main delivery doesn't need it, and
-      it is substantial: over about 300 counted lines of runtime code, its own player-visible behaviour, or an
-      artifact outside the spec (a UI bible, a shader set, research notes). One confirmed blocker lists every
-      extra delivery and the split. It is settled by splitting or by a maintainer's `review-waived`.
-    - Raising a guardrail (a class-size entry, the folder-cycle cap, a suppression count) is a **Decision for
-      you**, not a smaller thing: the [tech-debt register](TECH_DEBT.md) found five class-size raises in three
-      weeks, each absorbing growth nobody had questioned.
+    - A delivery is **extra** when another spec (or none) covers it and the main delivery doesn't need it.
+      One confirmed blocker lists every extra delivery and the split. It is settled by splitting or by a
+      maintainer's `review-waived`. *Refined by decision 35:* no line threshold.
+    - Raising a guardrail (a class-size entry, the folder-cycle cap, a suppression count) is not a smaller
+      thing: the [tech-debt register](TECH_DEBT.md) found five class-size raises in three weeks, each absorbing
+      growth nobody had questioned. *Changed by decision 35:* a raise is a blocker, not a question.
 
     The same two reviews under-applied the existing bar: #1569's `CmdSetThrowReady` stores any value the owner
     sends and poses the server's hit zones, and #1615's `ClearCells` / `MoveCells` skip the sandbox deny list.
     Both are authority breaks the bar already names, and both went out as questions or smaller things. The
     two PRs join the regression set with these three blockers as the expected result. The re-run is open.
+35. **The review takes a stand, and is strictest on architecture, scope and debt** (owner, 2026-12-04). Its
+    "Worth a decision (owner)" questions had no channel to be answered in and mostly went unanswered, so the
+    code's behaviour became the decision by default. The owner sees the review as the main keeper of the repo's
+    standards next to CI, so it judges instead of asking:
+    - **Every decision gets a verdict.** **Decisions for you** becomes **Decisions in this PR**: each choice
+      the PR makes is either accepted ("fits", the reason, where to record it) or a finding ("doesn't fit",
+      a blocker when the bar covers it). There are no open questions for the owner.
+    - **Design docs are a guide.** They are often incomplete, so a deviation is judged on whether it fits an
+      SS13-based game (vision §2–§3, the expected-content catalog with /tg/station as the default spec). One
+      that fits needs recording in the map, not reverting; one that doesn't fit is a gameplay finding. This
+      narrows decision 31's "a silent deviation is a hard-rule breach".
+    - **Scope is about unrelated work, not size.** A coherent refactor, feature or fix stays one delivery at
+      any size. An extra delivery blocks when it is a feature or behaviour change of its own, or an artifact
+      outside the spec, whatever its size; decision 34's ~300-line threshold goes. A fix of up to about 100
+      lines to a bug in a system the PR already touches is a note.
+    - **Stray files block:** repo-root notes and reports, research or scratch files, reserialized assets no
+      delivery changes, generated churn.
+    - **New tech debt of a named kind blocks** when the finding quotes the rule and the diff line: a second
+      writer of owned state (TECH_DEBT §1.40), a new central list every feature must edit (§1.33), a copy of
+      an existing shape (§1.39), code on the wrong side of an assembly edge or a new folder cycle (§1.24), a
+      partial file or type that only dodges a size limit (§1.9), and any guardrail raise. A maintainer's
+      `review-waived` is the only way to accept a raise. Taste calls with no named rule stay notes, which
+      keeps re-runs converging (decision 28).
 
 ## Phases
 
@@ -326,7 +348,7 @@ valid blocker is still found, and any new false-positive blockers.
   #1575/#1576-style PRs show whether confirmed defects now land as blockers. First scoped re-run, RE-SS3D/SS3D#1580
   round 2 (24 counted lines): inline route, 2 minutes, about 110k new input, 39k output and 2M cache reads,
   against 720k, 135k and 19M for #1576's full re-run. It carried round 1's points as answered or still open.
-- **2026-12-04, bundled deliveries** (decision 34): not re-run yet. RE-SS3D/SS3D#1569 and #1615 join the
+- **2026-12-04, bundled deliveries, verdicts and stricter architecture** (decisions 34–35): not re-run yet. RE-SS3D/SS3D#1569 and #1615 join the
   set. Expected: #1615 blocks on its bundled deliveries (at least the dual-grid walls and maps apart from the
   editor tools) and on the sandbox deny-list bypass; #1569 on its bundled deliveries (UI bible, floor shader,
   Quickplay, research notes) and on `CmdSetThrowReady`. The rest of the set should keep its blockers and gain

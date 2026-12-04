@@ -10,7 +10,7 @@
 - 
 
 #### Checklist
-- [ ] One delivery: one feature or fix, or steps of one plan or effort. Unrelated work that could ship on its own is in its own PR (the independent review blocks bundled deliveries). No stray Unity reserialization or trash files.
+- [ ] One delivery: one feature, fix or refactor (any size), or steps of one plan or effort. Unrelated features or artifacts are in their own PR. No stray files: repo-root notes, scratch, reserialized assets I didn't change. (The independent review blocks both.)
 - [ ] `Testing/ui/validate.sh --steps compile,editmode` passes, plus the focused steps for what I touched (`visual` for visual changes).
 - [ ] Follows its design doc, or the deviation is recorded in the system map or effort (say where below).
 - [ ] Docs synced with `update-system-docs`: system maps (`Verified` stamp, new Pitfalls), INDEX, plan or effort, milestone slice.

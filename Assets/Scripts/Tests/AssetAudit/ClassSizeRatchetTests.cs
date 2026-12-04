@@ -11,7 +11,7 @@ namespace SS3D.Tests.AssetAudit
     /// Guardrail G3 of the tech-debt paydown (Documents/architecture/2026-11_tech-debt-paydown.md, Phase 0): class sizes.
     /// It reads source, not assemblies, and ratchets: today's sizes are stored here and may only fall. There is no slack
     /// (Documents/architecture/2026-12_contributor-scale-debt.md, Decision 3): a listed type that grows by one line fails
-    /// until its entry is raised in the same PR, which the independent review puts to the owner as a decision. Shrinking
+    /// until its entry is raised in the same PR, which the independent review blocks until a maintainer waives it. Shrinking
     /// is welcome; lower the entry when a type shrinks by more than <see cref="ShrinkTolerance"/> lines.
     /// </summary>
     public sealed class ClassSizeRatchetTests
