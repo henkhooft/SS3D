@@ -77,16 +77,16 @@ The rules agents follow apply to you as well. The ones that cost the most when b
   ([decisions 34–35](Documents/architecture/2026-11_independent-review.md#decisions)).
 - **Fits an SS13 game, and its design doc says so.** Gameplay the PR decides or changes is written into the domain's design doc in the same PR, with the /tg/ precedent or the reason for departing from it ([decision 36](Documents/architecture/2026-11_independent-review.md#decisions)).
 - **Docs synced** (step 6).
-- **Validated** with the targeted checks above. Anything networked works for host, dedicated server and a
-  remote client, and stays in sync between clients (the PR template has the checklist).
+- **Validated**: the tests you added or touched have run, after your last rebase. Anything networked is checked
+  from a remote client watching it happen, not only the host; the template's **Remote client** line says what it saw.
 - **Versioned**: bump `PersistenceEnvelope.CurrentSchemaVersion` when old saves break, and end a commit with a
   `Protocol-Bump: yes` trailer when old clients break (the build counts these, so nobody edits the number); end the commit with a `Version-Bump: minor` trailer when it completes a player-visible feature
   ([game versioning](Documents/architecture/2026-10_game-versioning.md)).
 - **Green checks**: `develop` requires the **EditMode** and **Independent review** checks on the PR's latest
   commit, plus a human approval. A push after the review needs a new review; another maintainer can waive one with the
   `review-waived` label, which records who did it.
-- **Honest about AI help**: name the agent you used in the PR. You have read and understood the whole diff, and
-  you can explain any line of it.
+- **Honest**: name the agent you used. Every line of the PR body is a fact the diff backs; what you didn't check
+  goes under **Not checked**. You can explain any line of the diff.
 
 PRs are squash-merged, so the PR title becomes the commit message on `develop`.
 
