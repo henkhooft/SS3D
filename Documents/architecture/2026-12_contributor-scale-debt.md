@@ -47,7 +47,7 @@ Proposed by the agent; the owner confirms or overrides them in [Open questions](
 
 1. **Rank by growth, not by size.** An item goes first when every new feature or contributor makes it worse (central files, missing gates). Large debt that stays still (Map Editor authority, condemned UI, Addressables) waits.
 2. **Gates before refactors.** Phases A and B land before C–H, so the refactors are reviewed and tested by gates that work.
-3. **A ratchet records today's size; growing past it is an owner decision.** The 10 % slack stays, so routine work doesn't trip it. Raising an entry moves it to the actual size, never higher, and the review lists it under **Decisions for you** (review decision 34). Shrinking lowers the entry in the same PR.
+3. **A ratchet records today's exact size, with no slack** (owner, 2026-12-04). The 10 % slack let mega-classes creep up a few lines at a time until an entry was raised over growth nobody had questioned. Now a listed type that grows by one line fails G3 until its entry is raised in the same PR. The review lists every raise under **Decisions for you** (review decision 34). A type that shrinks by more than 50 lines must lower its entry, so room to regrow can't pile up; smaller shrinks don't force an edit, so the test file doesn't conflict on every touch.
 4. **Extend by adding a file, not by editing a list.** A new item, device, automation step or body event adds files in its own folder. Central lists are generated or found by reflection, and a CI check fails when a generated list is stale.
 5. **One writer per piece of state** (the November Decision 2, still in force). Phases D and F finish what its Phase 4 started.
 6. **One PR per phase item, behaviour-preserving, with a characterization test first** (November Decision 6). Several items of one phase may share a PR when they touch the same files. That is one delivery under review decision 34.
@@ -81,7 +81,7 @@ A and B can run in parallel. C, D, E and I can run in parallel once their depend
     - `EntitySubSystem` 1,046
     - `RoundSubSystem` 995
     - `CommsSubSystem` 956
-  - Apply Decision 3: an entry's comment names the owner decision that raised it.
+  - Apply Decision 3: no slack, entries reset to exact sizes, and a shrink of more than 50 lines lowers its entry. An entry's comment names the owner decision that raised it. **Done 2026-12-04** on this branch, with every entry reset to exact sizes and the four missing types added; EditMode hasn't run it yet.
 - **A3 — Folder-cycle ratchet.**
   - `SystemsFolderCycleTests` also counts fully qualified `SS3D.Systems.X.` references, which takes the count from 50 to 55.
   - Store 55, then cut it in C and G. Start with the new Electricity↔StructuralDamage pair and the hidden Combat↔Tile pair (`TileMap.cs:534`, `:900`, `:952`).
@@ -122,7 +122,7 @@ A and B can run in parallel. C, D, E and I can run in parallel once their depend
   - the scenarios that caught post-merge bugs since October (AttachedCharge, the container round trips, the hover test, MapRepair);
   - one host and one remote-client smoke test.
 
-  It runs on same-repo PRs, and on fork PRs when the trusted-contributor or maintainer dispatch already used for EditMode fires. The full set stays nightly.
+  It runs automatically on every non-draft PR (owner, 2026-12-04: contributors don't consistently test before opening a PR, so the extra runner time per PR is worth it). Same-repo PRs and trusted contributors' fork PRs get it without a maintainer, the way EditMode is dispatched for them today. Other fork PRs get it when the maintainer dispatches EditMode. The full set stays nightly.
 - **B2 — A headless player and server build on PRs.** A script-only build (`BuildOptions.BuildScriptsOnly`) for the Linux client and the dedicated server, as a required check. It catches editor-only code, `#if` mistakes and shader stripping that throws on the server.
 - **B3 — Fix the fork-PR workflows.** "EditMode for trusted fork PRs" and "EditMode for docs-only PRs" both ended in `startup_failure` on their first run (2026-12-03).
 - **B4 — Hermetic tests.**
@@ -150,7 +150,7 @@ A and B can run in parallel. C, D, E and I can run in parallel once their depend
   - It registers through an attribute that `MachineInterfaceNetworkRegistry`, `MachineUiCatalog` and the catalog builder find by reflection or codegen, replacing the six central edits.
   - The 15 device controllers move out of the UI assembly in the same pass (November P7.8, pulled forward because C2 touches the same files). `UiBinderBase` goes (November Decision 16).
 - **C3 — Automation steps register themselves.** Each `*Automation.cs` family declares its opcodes, and `AutomationSubSystem` dispatches through a table built at start, replacing the 43-case switch and the 9 `Handles(x)` guards. This is a prerequisite for G1.
-- **C4 — Body events.** A new `BodyTimeline` event registers its kind and handler next to its own code. The enum stays only if the owner prefers a closed list (open question 3).
+- **C4 — Body events: closed kinds, open handlers** (agent's call, owner deferred to it on 2026-12-04). `EventKind` stays a closed enum, because each kind is a byte on the wire: a fixed list keeps its numbers stable and makes adding one an obvious `Protocol-Bump` change. What moves out of the central file is the handling. Each kind registers its encoder and `ApplyEvent` handler in its own file, and `BodyTimeline` dispatches through that table instead of a switch. Adding an event then means appending one enum line, which merges trivially, plus a file of its own. `EventsOnSpawn` reads the same table.
 - **C5 — Shared registry assets in CI.**
   - `Sounds.asset`, the `Items` database and Addressables group, `DefaultPrefabObjects` and `MapEditorCatalog` are rebuilt from folder scans by their existing recipes.
   - A CI job (batchmode, the same runner as EditMode) runs the recipes and fails on a diff, so a merge that drops an entry is caught on the PR.
@@ -217,7 +217,7 @@ Each follows the pattern of the owners with a quiet bug history (doors, lights, 
 - **I2 — `KnockdownLedger` on `Ragdoll`.**
   - Each source adds an entry `(source, until or untimed, hit direction)`: health floors, combat stun, blast, wind, shock, sprint trip, admin.
   - Presentation is derived from the entries. This replaces the add / max / direct-write mix on `_knockdownTimer` and the `_healthOwnsFloor` latch.
-  - Combat applies stun through one `ServerApplyStun(zone, seconds)`, which holds the armor rule once. Today armor blocks stun on ranged hits but not on melee (open question 5).
+  - Combat applies stun through one `ServerApplyStun(zone, seconds)`, which holds the armor rule once. Today armor blocks stun on ranged hits but not on melee. The owner says that's probably not intended (2026-12-04), but armor hasn't been tuned yet. So I2 keeps today's behaviour, moves both into the one function with the difference flagged there, and the rule itself is settled in the armor tuning pass.
 - **I3 — `HudArbiter`** (November P7.2, pulled forward).
   - One client-side owner of hide reasons (`MapEditor`, `MachineUi`, `Menu`, `NotInRound`, `Ghost`, `Examine`) and one sorting-order table.
   - MainHud, StoragePanel and the overlays subscribe to its result, and the Map Editor, Machine UI and menu push reasons.
@@ -242,8 +242,6 @@ Deferred, not dropped. These stay in the [November paydown](2026-11_tech-debt-pa
 
 ## Open questions for the owner
 
-1. **Ratchet policy (Decision 3):** should a raise be an owner decision, or should the slack go entirely, so an entry is always the exact size and any growth needs a raise?
-2. **`pr-smoke` budget (B1):** is 10 minutes per PR on the self-hosted runner acceptable? Should it run automatically for trusted contributors' fork PRs, as EditMode does?
-3. **Body events (C4):** a registry open to any folder, or the closed `EventKind` enum as a deliberate choice for the wire format?
-4. **Scope threshold (A1):** is ~300 counted lines of runtime code the right line for "substantial" in an extra delivery?
-5. **Armor and stun (I2):** armor blocks stun on ranged hits (`ServerZoneBlocksStun`) but not on melee. Is that intended, or should one rule cover both?
+Settled on 2026-12-04: the ratchet slack goes (Decision 3); `pr-smoke` runs automatically on every PR (B1); body events keep a closed enum with self-registered handlers (C4, the owner deferred to the agent); the armor/stun difference is probably not intended, and waits for the armor tuning pass (I2).
+
+1. **Scope threshold (A1):** when the review decides whether unrelated work in a PR blocks the merge, is ~300 counted lines of runtime code the right size for "substantial"?

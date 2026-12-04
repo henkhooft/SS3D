@@ -182,9 +182,9 @@ in-round. The handshakes and the 1 Hz `CmdReadServerSettings` poll it used to se
 - Effort (interactions): [2026-07_interaction-controller-decomposition.md](../archive/architecture/2026-07_interaction-controller-decomposition.md) — shipped
 - Effort (MainHud): none yet
 
-**Guardrail (tech-debt G3):** `ClassSizeRatchetTests` stores today's line count for every type over 900 lines
-(partial files summed). A listed type may grow at most 10 % past its entry, and an unlisted one may not pass 900, so
-growth shows up as a diff in review.
+**Guardrail (tech-debt G3):** `ClassSizeRatchetTests` stores the exact line count of every type over 900 lines
+(partial files summed, including those that declare a helper type first). Since 2026-12-04 there is no slack: a
+listed type that grows at all needs its entry raised, which is an owner decision, and an unlisted one may not pass 900.
 
 ### 1.10 Play Mode / multiplayer verification is optional in practice
 
@@ -624,7 +624,7 @@ throws on a GPU-less dedicated server and kicks the player (`43f096fad`). Found 
   references gives 55, including a hidden Combat↔Tile cycle (`TileMap.cs:534`, `:900`, `:952`).
 - UNT0008 (`?.` on Unity objects) is still hidden; the rough `?.` count grew 1,547 → 1,590 since the gate merged.
 
-Fix: [contributor-scale debt](2026-12_contributor-scale-debt.md) A2–A4.
+**Partly paid 2026-12-04:** G3 has no slack, resets entries to exact sizes and sees partial files behind a helper type. G4 and UNT0008 remain: [contributor-scale debt](2026-12_contributor-scale-debt.md) A3–A4.
 
 ### 1.37 Bundled PRs pass review
 
