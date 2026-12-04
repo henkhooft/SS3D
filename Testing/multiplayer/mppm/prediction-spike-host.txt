@@ -1,0 +1,23 @@
+# Guards: nothing yet; body network state Phase 4's go/no-go spike (Decision 15) measures a predicted CharacterController walker's corrections at 0, 100 and 150 ms round trip and its server cost with 1, 10 and 30 walkers · Not cheaper because: corrections only happen between a real server and a separate client process over a delayed transport
+# Main editor (host) side. Player2 runs scenarios/prediction-spike-client.txt. Spike: not in the regular scenario set.
+wait_timeout 120
+wait_connected
+wait_clients 1
+ready
+start_round
+wait_round Ongoing
+embark
+assert_embarked
+spike_floor
+wait_seconds 3
+spike_window rtt0 0 0
+spike_window rtt100 50 0
+spike_window rtt150 75 0
+spike_window rtt150-nudge 75 0 nudge
+spike_window rtt150-cheat 75 0 cheat
+spike_window rtt150-loss2 75 0 loss
+spike_window rtt150-contact 75 0 contact
+spike_window rtt0-contact 0 0 contact
+spike_window rtt150-bots9 75 9
+spike_window rtt150-bots29 75 29
+spike_window rtt0-bots29 0 29

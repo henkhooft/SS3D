@@ -1,0 +1,12 @@
+# Client side of mppm:prediction-spike: builds the same test floor, then walks the spike's fixed path once in each of the host's eleven windows and reports its corrections.
+wait_timeout 120
+wait_connected
+wait_round Ongoing
+wait_seconds 1
+ready
+embark
+assert_embarked
+spike_floor
+spike_drive 11
+wait_seconds 3
+disconnect

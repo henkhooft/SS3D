@@ -528,6 +528,9 @@ namespace SS3D.Systems.Testing
                 case var poseStep when LateJoinPoseAutomation.Handles(poseStep):
                     yield return LateJoinPoseAutomation.Run(poseStep, instruction.Args, _waitTimeoutSeconds);
                     break;
+                case var spikeStep when PredictionSpike.PredictionSpikeAutomation.Handles(spikeStep):
+                    yield return PredictionSpike.PredictionSpikeAutomation.Run(spikeStep, instruction.Args, _waitTimeoutSeconds);
+                    break;
 
                 // Server: shoots the first remote body Downed (mppm:downed); heal_clients undoes it.
                 case "down_client":

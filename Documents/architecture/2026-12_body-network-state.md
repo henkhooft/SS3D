@@ -202,6 +202,23 @@ FishNet 3.10.7 → **4.7.4**, stacked on the SS3D0006 guard. FishNet ships no co
 The owner sends input per tick; the server and the owner both simulate it with FishNet 4's prediction v2; the server's result wins.
 
 - **Go/no-go spike first (Decision 15):** one predicted `CharacterController` body on the current map, measuring how it feels at 100–150 ms round trip and how often it corrects, and the server cost per predicted body from the Phase 1 counters, scaled by the player counts playtests actually saw. The owner decides after reading the numbers.
+- **Spike results (2026-12-04, `spike/phase4-prediction`, for the owner's go/no-go):** a capsule `CharacterController` (`PredictedWalkerSpike`) on FishNet 4.7.4 prediction v2, stepped with SS3D's `MovementInertia` and the human's walk and run speeds at the 30 Hz tick. `mppm:prediction-spike` puts a separate client process on a bare floor far from the station, with FishNet's latency simulator on both sides, and walks a fixed 16 s path (walk, run, turn, stop, reverse, run into a wall). A correction is how far the owner's present position jumps across one reconcile and replay.
+
+  | Window | Owner corrections ≥1 cm | Worst | Owner reconcile+replay a tick |
+  |---|---|---|---|
+  | 0, 100, 150 ms round trip | 0 of ~410 | 0.0 cm | 0.09–0.11 ms |
+  | 150 ms, 2 % packet loss each way | 0 of 402 | 0.0 cm | 0.10 ms |
+  | 150 ms, standing and sweeping bot in the path (contact at 0.61 m) | 0 of 480 | 0.0 cm | 0.21 ms |
+  | 150 ms, server alone shoves the walker 0.5 m once | 1 | 49.5 cm (the whole shove, one tick) | 0.11 ms |
+  | 150 ms, client steps 1.5× as fast as allowed | 312 of 411 (76 %) | 6.7 cm (mean 3.5) | 0.11 ms |
+  | 150 ms with 9 / 29 server-driven bots | 0 | 0.0 cm | 0.59 / 2.0 ms |
+
+  - **Corrections:** an honest client is never corrected, even at 150 ms with loss: inputs travel redundantly and the step is deterministic. A desync is corrected in the one tick it reaches the owner, and a speed cheat is pulled back every tick, so the server's result wins (the "corrected" half of Done-when). Feel isn't measured: the owner should drive it at 150 ms.
+  - **Server cost:** 6–7 µs a walker a tick once warm (20 µs for a lone one): 30 walkers cost 0.19 ms a tick, about 6 ms a second of one core. Measured in the editor host, so a dedicated server should be no slower.
+  - **Traffic, the real cost:** with FishNet's default state forwarding, every client gets every walker's inputs and reconciles, about **4.2 kB/s per walker per observing client** (30 walkers: 126 kB/s to one client), the same at 0 and 150 ms. Forwarding also makes each client replay every walker: 2.0 ms a tick on the owner with 29 others, so ~60 ms a second of client CPU.
+  - **Scaled to assumed counts** (no playtest player counts are recorded; these assume everyone sees everyone): 8 players ≈ 0.27 MB/s server out, 16 ≈ 1.1 MB/s, 32 ≈ 4.3 MB/s; server CPU stays under 0.25 ms a tick.
+  - **Recommendation:** go, with **state forwarding off**. The owner predicts only its own body (its traffic stays ~3.6 kB/s), and observers keep the Phase 2 timeline, as this section already plans. That removes both the N² traffic and the client replay cost. Not covered by the spike: the real Human (animator, procedural rig, `HumanoidSpaceSupport`), floating, crawling and wind, jitter, or a real network.
+  - **Noise:** the first window's server traffic (38 kB/s) includes round-start traffic; the later solo windows read 3.6 kB/s.
 - **Input:** movement intent, sprint, aim, combat mode, jump or push-off. Everything else the owner sends today as a position or velocity goes away.
 - **Replicated state:** position, velocity, floating and support state, the Downed crawl.
 - **Moves into the simulated step:** wind and zero-G drift (`Ragdoll.Wind`, `HumanoidSpaceSupport`), the Downed fall's root motion, sprint drain. [Atmos edge flow](2026-11_atmos-edge-flow.md) already notes wind must move.
