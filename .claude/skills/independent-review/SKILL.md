@@ -10,7 +10,7 @@ Three leading words:
 - **Stand:** the review is the repo's main keeper of standards next to CI, so it judges. Every choice gets a verdict, and every finding lands in a bucket. Its strictest calls are on architecture, scope and new tech debt.
 - **Lean:** it runs on every PR, so each step reads only what its dimension needs, and small PRs use no sub-agents.
 
-Arguments: a PR number on `RE-SS3D/SS3D` (required); `--out <dir>` (default `review-out/`, git-ignored); `--allow-self` to override the self-review guard.
+Arguments: a PR number on `RE-SS3D/SS3D` (required); `--out <dir>` (default `review-out/`, git-ignored); `--allow-self` to override the self-review guard; `--as-of <sha>` and `--head <sha>` for the [regression set](../../../Documents/architecture/2026-11_independent-review.md#regression-set) (see step 1).
 
 ## The four dimensions
 
@@ -93,6 +93,8 @@ A blocker is settled by the fix, or by a maintainer's `review-waived` label (the
 3. **Self-review guard:** stop and ask for a fresh session when this conversation wrote or edited any of the PR's commits, or the current branch is the PR's head branch. `--allow-self` overrides; say so in the header.
 
    Run with auto-memory off, since the author's session notes would load into a fresh session and break the blind pass. If memory notes about this PR or its branch are in your context, say so in the header.
+
+   **`--as-of <sha>`** replays a review against develop as it was then. That commit stands in for `develop` in every step: the merge base, map stamps, milestone focus, and the code and docs you read, which come through `git show <sha>:<path>`, not the working tree. Two exceptions, because they are what the run tests: this skill and the rules The bar cites (`AGENTS.md`, `TECH_DEBT.md`, the composition policy, the testing philosophy) come from the working tree. Skip CI conclusions, open nightly issues and the re-run check, and review the whole PR. Say "as of `<sha>`" in the header. **`--head <sha>`** reviews that commit of the PR (one its `pull/<n>/head` history contains) in place of the current head.
 4. **Size and route.** Count changed lines in the merge-base diff, excluding Unity serialized files (`*.unity`, `*.prefab`, `*.asset`, `*.mat`, `*.meta`, `*.controller`, `*.anim`):
    - up to **300** → **inline route**: you run pass 1 yourself, with no sub-agents;
    - up to **3,000** → **agent route**;
