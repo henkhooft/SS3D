@@ -26,6 +26,12 @@ namespace SS3D.Systems.Testing.PredictionSpike
         /// <summary>Human.prefab's <c>_peacefulRunSpeedFactor</c>.</summary>
         private const float RunSpeedFactor = 0.8f;
 
+        /// <summary>
+        /// How fast two overlapping walkers drift apart at full overlap (m/s): above the run speed, so running into someone
+        /// stops short of passing through them instead of popping out the far side.
+        /// </summary>
+        private const float SeparationSpeed = 4.5f;
+
         /// <summary>A tick's input: where the controller means to walk (world, length up to 1) and whether it runs.</summary>
         public struct WalkInput : IReplicateData
         {
@@ -97,6 +103,16 @@ namespace SS3D.Systems.Testing.PredictionSpike
         public override void OnStartNetwork()
         {
             base.OnStartNetwork();
+            // Walkers never block each other in the step: each peer sees the others at a different moment, so hard contact
+            // corrects the owner every tick and depenetration can pop it out the far side. Separate() pushes them apart.
+            foreach (PredictedWalkerSpike other in PredictionSpikeStats.All)
+            {
+                if (other != null && other != this)
+                {
+                    Physics.IgnoreCollision(_controller, other._controller);
+                }
+            }
+
             PredictionSpikeStats.Register(this);
         }
 
@@ -212,6 +228,7 @@ namespace SS3D.Systems.Testing.PredictionSpike
                 PendingServerNudge = 0f;
             }
 
+            step += Separate() * delta;
             step.y = _verticalSpeed * delta;
             _controller.Move(step);
 
@@ -219,6 +236,37 @@ namespace SS3D.Systems.Testing.PredictionSpike
             {
                 PredictionSpikeStats.AddServerStep(Stopwatch.GetTimestamp() - started);
             }
+        }
+
+        /// <summary>
+        /// Soft contact: a push away from every walker closer than two radii, growing with the overlap up to
+        /// <see cref="SeparationSpeed"/>. Each peer pushes with the others where it sees them, so a stale copy costs a small
+        /// drift the reconcile smooths, not a snap. Two walkers on the same spot split by object id.
+        /// </summary>
+        private Vector3 Separate()
+        {
+            Vector3 push = Vector3.zero;
+            float contact = 2f * _controller.radius;
+            foreach (PredictedWalkerSpike other in PredictionSpikeStats.All)
+            {
+                if (other == null || other == this || !other.isActiveAndEnabled)
+                {
+                    continue;
+                }
+
+                Vector3 away = transform.position - other.transform.position;
+                away.y = 0f;
+                float distance = away.magnitude;
+                if (distance >= contact)
+                {
+                    continue;
+                }
+
+                Vector3 direction = distance > 0.001f ? away / distance : (ObjectId < other.ObjectId ? Vector3.right : Vector3.left);
+                push += direction * (SeparationSpeed * (contact - distance) / contact);
+            }
+
+            return Vector3.ClampMagnitude(push, SeparationSpeed);
         }
 
         [Reconcile]

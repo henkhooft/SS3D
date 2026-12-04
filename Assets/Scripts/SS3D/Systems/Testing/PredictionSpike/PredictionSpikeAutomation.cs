@@ -103,8 +103,8 @@ namespace SS3D.Systems.Testing.PredictionSpike
 
             if (mode == "contact")
             {
-                // On the owner's run line (z 0): one standing at x 7 just off centre, one sweeping across x 12.
-                spawned.Add(SpawnBot(prefab, Origin + new Vector3(7f, 0.05f, 0.25f), PredictedWalkerSpike.StandingBot));
+                // On the owner's run line (z 0): one standing at x 7 just off centre (the owner walks into it), one sweeping across x 12.
+                spawned.Add(SpawnBot(prefab, Origin + new Vector3(7f, 0.05f, 0.1f), PredictedWalkerSpike.StandingBot));
                 spawned.Add(SpawnBot(prefab, Origin + new Vector3(12f, 0.05f, 0f), PredictedWalkerSpike.SweepingBot));
             }
 
