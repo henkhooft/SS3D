@@ -56,7 +56,7 @@ And the authority gaps it leaves:
 
 ## Decisions
 
-Decisions 1–10 were proposed by the agent and stand until the owner overrides one; 11–15 are the owner's.
+Decisions 1–10 were proposed by the agent and stand until the owner overrides one; 11 onwards are the owner's.
 
 1. **One timeline per body.** After Phase 2, one component replicates a body's state, and nothing else on the body sends continuous state. A rule in the Roslyn analyzer gate fails CI on any new `SyncVar`, `NetworkTransform` or `NetworkAnimator` on a body component outside it, with an allowlist that only shrinks (tech-debt Decision 8).
 2. **Everything replicated carries the tick it belongs to.** Observers show the body at one render tick, a fixed interpolation delay behind the newest data, and apply every value and event at the tick stamped on it. Arrival order, declaration order and hand-tuned delays stop mattering.
@@ -82,6 +82,12 @@ Settled with the owner on 2026-12-03, from Phase 1's review:
 16. **The counters log one line a minute.** One `BodyNet` line for all bodies together (bytes per second per channel, update time, the busiest body's share, the server's traffic and physics time), always on. Per body every 10 s was about 100k lines a day on the 24/7 server; playtest numbers still sum from the minute lines.
 17. **A swing on a highlighted body needs a real hit on its colliders.** `henkhooft/SS3D#1596` dropped the closest-point fallback that aimed swings at the sky; clicking just beside a lying body's limb now aims at the floor beside it although the body shows highlighted. The trade stays; revisit if playtesters miss lying bodies.
 18. **The server guards an owner's pose until Phase 5.** `PoseRelayGuard` relays at most two poses a tick on average (a burst of 8) and drops one stamped more than a second ahead of the server's tick, so a modified client can't flood watchers or hold their clock on its fall. Phase 5 removes owner poses.
+
+Settled with the owner on 2026-12-04, after the Phase 4 spike and two feel tests:
+
+19. **Phase 4 is a go (Decision 15).** Walking with prediction felt "quite good" at 150 ms, and with soft contact running into others was "working quite fine". Phase 5 follows after Phase 4.
+20. **The owner predicts only its own body.** FishNet's state forwarding is off: no client gets other bodies' inputs or replays them. Observers see every other body through the Phase 2 timeline, now produced by the server. Forwarding cost about 4.2 kB/s per body per observer, and replaying 30 bodies took the client 4.4 ms a tick.
+21. **Bodies don't block each other in the predicted step.** Capsules of two bodies ignore each other, and overlapping bodies drift apart, at up to a speed above the run speed, scaled by the overlap. Hard contact corrected the owner against its late copy of the other body and popped it through. Bumping, swapping places and shoving come later as server rules, following /tg/.
 
 **Depends on the Roslyn analyzer gate** (tech-debt P9.1's analyzer, being built in a separate effort to land first). This effort assumes it runs in CI before any of its phases merge, and adds rules to it rather than writing source-scanning tests.
 
