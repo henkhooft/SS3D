@@ -276,6 +276,14 @@ Settled with the owner in a grilling session, 2026-11-17.
       confirms it, plus the noted and dropped buckets, and every pass-1 brief carries it whole. **Verdicts**
       sits beside the dimensions, which are renamed for what they now judge: Gameplay fit, Architecture,
       Correctness, Scope and size. The briefing gains a **Deliveries** section.
+36. **Design docs follow the gameplay; SS13 fit is the test** (owner, 2026-12-04). Design docs were owner-only,
+    but they are thin, and contributors' updates to them are often right. `AGENTS.md` now lets any PR that
+    decides or changes gameplay update the domain's design doc in the same delivery, citing its /tg/ or
+    catalog precedent; only `vision.md` and the catalog's **Gate** column stay the owner's. The review's
+    Gameplay fit dimension is where that freedom is checked: each design change gets a verdict on whether it
+    fits an SS13-based game, and a fitting deviation is recorded in the design doc rather than in the map
+    (refining decision 35). A design edit that only makes the doc match the code, with no SS13 case, is a
+    "doesn't fit".
 
 ## Phases
 

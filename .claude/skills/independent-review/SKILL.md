@@ -18,7 +18,7 @@ Arguments: a PR number on `RE-SS3D/SS3D` (required); `--out <dir>` (default `rev
    - Which [vision](../../../Documents/design/vision.md) pillar (§2) does it serve? Does it make something harder to read than the 2D original would (§3)?
    - Does it fit the current milestone focus and the systems it touches?
    - Evidence: the vision, the [expected-content catalog](../../../Documents/milestones/expected-content.md) (/tg/station as the default spec, SS14 for numbers) and the domain's design doc.
-   - Design docs are a guide, often incomplete. A deviation from one, or behaviour no doc covers, is judged on fit like anything else.
+   - Design docs are a guide, often incomplete, and any PR may edit them. A deviation from one, behaviour no doc covers, and every design-doc edit in the diff are judged on fit like anything else. An edit that makes the doc describe the code, with no SS13 case for the change, doesn't fit.
    - SS13 precedent from model knowledge alone is labelled "SS13 precedent, unverified".
 2. **Architecture.** The strict dimension.
    - Lifecycle, dependency boundaries, server authority and ownership, event patterns, duplication, coupling. Standards and smells: `.claude/skills/spec-review/SKILL.md` § 3. Conformance to the plan or effort the PR implements: that skill's Spec brief in § 4.
@@ -44,7 +44,7 @@ Arguments: a PR number on `RE-SS3D/SS3D` (required); `--out <dir>` (default `rev
 
 Every decision the PR makes gets a verdict. A decision is a choice players will notice (a number, a rule, who can do what), or a choice in the code (a new pattern, a new dependency direction), that no design doc, effort or map already settles.
 
-- **Fits:** accepted. Give the reason in a few words, citing a vision §, a catalog row, an architecture rule or SS13 precedent, and name where the author records it (the system map, effort or plan; a design doc only through the owner). Recording it is a smaller thing.
+- **Fits:** accepted. Give the reason in a few words, citing a vision §, a catalog row, an architecture rule or SS13 precedent, and name where the author records it: the domain's design doc for gameplay, the system map, effort or plan for code. Recording it is a smaller thing.
 - **Doesn't fit:** a finding in its dimension, sorted by [The bar](#the-bar). It says what to do instead.
 
 The comment carries verdicts only: the owner reads them and overrides one when they disagree.
@@ -169,7 +169,7 @@ Now read the PR body and the commit messages (`git log --format=%B <merge-base>.
 
 - **Claims:** list each checkable claim and mark it **confirmed**, **not shown** or **contradicted**, citing the evidence. Claims include behaviour, "handles X", tests run, ticked networking-checklist boxes, "follows design §N" and docs synced. A contradicted claim becomes a finding in its dimension. Open only the files a claim needs: this pass checks claims, it doesn't re-review.
 - **Decisions:** match the pass-1 decisions against the PR's **Decisions** section and the docs.
-  - A decision already recorded in a design doc, effort or map is settled; leave it out.
+  - A decision recorded at the merge base, in a design doc, effort or map, is settled; leave it out. One this PR writes into a doc is still a decision: the doc edit is how it gets recorded, not why it fits.
   - Each remaining one keeps its [verdict](#verdicts), marked "listed in the PR" or "not mentioned in the PR".
   - Keep the three that most change how the game plays or how the code grows.
 

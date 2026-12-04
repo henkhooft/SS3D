@@ -6,13 +6,13 @@
 <!-- What does this change do for players or contributors, and why? Link the milestone slice, design doc section, effort or plan it implements. -->
 
 #### Decisions
-<!-- Choices this PR makes that no design doc, effort or system map already settles: numbers and rules players will notice, who can do what, a new code pattern or dependency. For each, say where it is now recorded. Write "None" if there are none. -->
+<!-- Choices this PR makes that no design doc, effort or system map already settles: numbers and rules players will notice, who can do what, a new code pattern or dependency. For each, say where it is now recorded: gameplay in its design doc (with the /tg/ precedent), code choices in the system map or effort. Write "None" if there are none. -->
 - 
 
 #### Checklist
 - [ ] One delivery: one feature, fix or refactor (any size), or steps of one plan or effort. Unrelated features or artifacts are in their own PR. No stray files: repo-root notes, scratch, reserialized assets I didn't change. (The independent review blocks both.)
 - [ ] `Testing/ui/validate.sh --steps compile,editmode` passes, plus the focused steps for what I touched (`visual` for visual changes).
-- [ ] Follows its design doc, or the deviation is recorded in the system map or effort (say where below).
+- [ ] Gameplay fits an SS13 game; any gameplay this PR decides or changes is written into its design doc, listed under Decisions.
 - [ ] Docs synced with `update-system-docs`: system maps (`Verified` stamp, new Pitfalls), INDEX, plan or effort, milestone slice.
 - [ ] Save version bumped if old saves break; `Protocol-Bump: yes` trailer if old clients break; `Version-Bump: minor` trailer if this completes a player-visible feature.
 

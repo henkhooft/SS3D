@@ -20,10 +20,11 @@ A map whose `Verified` stamp is far behind `HEAD` may be stale: confirm its **St
 - Art: [art-asset-index.md](Documents/art-asset-index.md) maps [RE-SS3D/SS3D-Art](https://github.com/RE-SS3D/SS3D-Art) sources to `Assets/Art/` paths; `art-available-for-import.json` lists what isn't imported yet. Rerun `python3 Tools/generate_art_index.py` after importing.
 - Icons: search [icon-index.md](Documents/icon-index.md) / `icon-index.json`; rerun `python3 Tools/generate_icon_index.py` after adding one. Every icon image (SVG/PNG) goes under `Assets/Art/Icons/`. An icon *catalog* ScriptableObject may sit beside its system, in a folder named differently from the image folder ([asset taxonomy](Documents/architecture/2026-07_asset-file-structure-taxonomy.md)).
 
-## Docs you may and may not touch
+## Gameplay: fit an SS13 game
 
-- **`Documents/design/*` is owner-only** unless the owner asks. Record where code diverges from design in the system map, plan or effort doc, and leave the design file as is. Design docs hold WHAT/WHY only; build status lives in INDEX's coverage table.
-- **Plans, system maps and milestones are yours.** After feature work, run the **`update-system-docs`** skill: maps (`Verified` stamp, new Pitfalls), INDEX, plans and efforts (archive what shipped), milestone slices and focus.
+- **SS13 is the yardstick.** Gameplay you add or change must fit a game built on Space Station 13: it serves a [vision](Documents/design/vision.md) pillar (§2), reads as clearly as the 2D original (§3), and matches the [expected-content catalog](Documents/milestones/expected-content.md), where /tg/station is the default spec and SS14 supplies numbers. Design docs are a guide and often incomplete: where one is silent or disagrees with SS13, follow SS13 and fix the doc.
+- **Design docs change with the gameplay.** A PR that decides or changes gameplay updates the domain's `Documents/design/` doc in the same delivery (WHAT/WHY only, citing the /tg/ or catalog precedent) and lists each design change in its description. A deliberate departure from SS13, such as a 3D need or a scope cut, goes into the doc with its reason. The independent review gives every design change a verdict. `vision.md` and the catalog's **Gate** column stay the owner's.
+- **Plans, system maps and milestones are yours too.** After feature work, run the **`update-system-docs`** skill: maps (`Verified` stamp, new Pitfalls), INDEX, plans and efforts (archive what shipped), milestone slices and focus.
 
 ## Versioning and testing
 
