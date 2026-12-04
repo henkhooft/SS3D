@@ -4,7 +4,7 @@
 
 Re-audited against `f4f13891` (734 commits since `06316a98`, the ~180 bug fixes among them, and the open
 issues). §1.33–§1.39 are new from that audit; §1.9, §1.10, §1.14, §1.15, §1.19–§1.21, §1.24 and §1.31 were
-refreshed. Runtime and CI-run results below are prior observations, not new test results.
+refreshed. §1.40 (state with no single owner) is from a follow-up audit the same day. Runtime and CI-run results below are prior observations, not new test results.
 
 This is the project-wide register of architecture problems, code smells, and quality risks that
 threaten long-term viability rather than one-off bugs. It is a cross-cutting **reference** doc, not
@@ -41,8 +41,9 @@ Since 2026-12-04, ranked by how fast each item grows with more contributors, in
 1. **Guardrails that hold** ([§1.36](#136-guardrails-erode-instead-of-holding), [§1.37](#137-bundled-prs-pass-review)) and
    **merge gates for every PR** ([§1.10](#110-play-mode--multiplayer-verification-is-optional-in-practice), [§1.35](#135-editor-passes-build-breaks)).
 2. **Extend by adding files** ([§1.33](#133-features-extend-through-central-files)).
-3. **Item holder and visibility** ([§1.21](#121-item-holder-and-visibility-are-written-by-many-classes)) and **session scope and start
-   order** ([§1.34](#134-no-session-scope-or-start-order-contract)).
+3. **Single owners** ([§1.40](#140-state-with-no-single-owner)): items first ([§1.21](#121-item-holder-and-visibility-are-written-by-many-classes)),
+   then input focus, knockdown, HUD and property blocks; the body root goes with [body network state](2026-12_body-network-state.md)
+   Phase 4. Alongside, **session scope and start order** ([§1.34](#134-no-session-scope-or-start-order-contract)).
 4. **Hand actions and pose** ([§1.20](#120-hand-actions-and-upper-body-pose-have-no-single-owner)), **outer layers out of Systems**
    ([§1.24](#124-ss3dsystems-is-one-tangled-assembly)), **hidden state** ([§1.31](#131-every-containers-contents-replicate-to-every-client)).
 
@@ -660,6 +661,38 @@ Patterns that were copied instead of shared, each the template the next feature 
 - `AtmosSystemsViewSource` and `PowerSystemsViewSource` (~885 lines each) share one shape with no base.
 
 Unscheduled: fix each when the next feature would copy it again.
+
+
+### 1.40 State with no single owner
+
+**Blast radius: high (the most frequent and hardest-to-see bug class) — trend: getting worse**
+
+A 2026-12-04 audit listed every piece of state that two or more classes write. Where one owner combines requests
+or reasons, the bug history is quiet: doors (`AirLockOpener`), lights (`LightPower.ApplyLightState`), round state,
+ID access, audio volumes, and `RendererHiding` for `forceRenderingOff`. They are the templates. These have several
+direct writers, and the last one to write wins:
+
+| State | Writers | Evidence | Owner after the fix |
+|---|---|---|---|
+| Item holder and parent | `AttachedContainer` `:356-493`, `ContainerItemDisplay` `:151-218`, Disposal; `LocalHolder` in 6 files | RE-SS3D/SS3D#1536, henkhooft/SS3D#208, `5e7bb867d` | §1.21; contributor-scale D1 |
+| Item physics (`isKinematic`, colliders) | `Item.Freeze` is a plain bool; Nuke, SyndicateBomb, TimedCharge, throw, vending and `Item:335` write `isKinematic` over it; dead `FrozenItem.cs` | `ca91e01dc` (a C4 charge floated after its wall broke) | D4: hold reasons |
+| Item release and despawn | 5 release-to-world paths, some untracked (`AttachedContainer.Dump` `:769`, `ReleaseForDestruction` `:782`, outlet, vending); 6 raw `ServerManager.Despawn` calls | `614056cd6`, `ca91e01dc` | D2 |
+| `Renderer.enabled` | `Item.SetVisibility`, `PaperForm`, FishNet `SetRenderersVisible`, `PlacedTileObject.EnableAllChildRenderers`, `ServerVisualsUtility`, `HumanoidStyleApplier`, `AnatomyNode`; `Item` and `PaperForm` both own the `Stored` reason | `417fafc1e` | D3: `RendererHiding` owns `enabled` too |
+| Body root transform, `CharacterController.enabled` | about 10 writers (movement, timeline copies, ragdoll align/turn, seat, station bounds, drag, wind, procedural floor) | `16b9f5041`, `ce342326b` | [body network state](2026-12_body-network-state.md) Phase 4 (fallback: `BodyMover`), drag in Phase 5 |
+| Keyboard focus | `InputArbiter`'s context stack and UI Toolkit's own focus and navigation; 14 views opt in to text capture one by one | `07f6990aa`, `43caeff0d` | I1 |
+| Hand actions and "can act" | §1.20 | §1.20 | F1 |
+| Animator `enabled` and layer weights | `Ragdoll.ToggleAnimator` `:778`, `AnimationOrchestrator`, `RagdollPoseBlend` `:109-117` (zeroes layers, never restores), `ProceduralHumanoidAnimator` | inferred remote layer-3 race | F4 |
+| Knockdown timer | `ServerKnockdown` adds, `AtLeast` takes the max, Blast and Wind write `_knockdownTimer`; health hands off through a latch; armor blocks stun on ranged hits but not melee | owner decision pending | I2: `KnockdownLedger` |
+| HUD surface visibility | `MainHudSubSystem.ApplyVisibility` `:1071` and `StoragePanelHost` `:350` each keep their own reasons; hand-picked sorting orders | `1d51ca7dc` (fixed in both copies) | I3 (November P7.2, pulled forward) |
+| Material property blocks | `Selectable` `:251` clears the whole block (`SetPropertyBlock(null)`) over `EmissiveMaterialSlots`, power visuals, airlock lights, paper, style | `faecf6894` | I4 |
+
+Lower: camera FOV (the map editor's isn't restored), the movement-speed formula copied three times in
+`HumanoidLivingController` (the coast copy drops gear), Locker open/lock written by four interactions, and
+`SimulationChannel.Paused` as a plain bool beside `WorldSimSuspension`.
+
+**Rule:** one owner computes the state from requests or reasons; nothing else writes it. A second writer is a
+review blocker (November Decision 2), and once an owner lands, `[SingleWriter]` makes it a compile error
+([contributor-scale debt](2026-12_contributor-scale-debt.md) A6).
 
 ---
 
