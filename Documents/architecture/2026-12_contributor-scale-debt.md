@@ -96,12 +96,14 @@ A and B can run in parallel. C, D, E and I can run in parallel once their depend
 
   UNT0008 (`?.` on Unity objects, 321 sites) becomes an error only after its sites are fixed folder by folder. Don't suppress them, and don't codemod them blindly: a `ctrl?.Unsubscribe()` on a destroyed host is exactly the teardown leak E1 fixes.
 
-  Not analyzer rules: "server code calls a ServerRpc" and "client code calls a `[Server]` method" need a call graph, and both real bugs crossed a framework callback (B1 and the dedicated-server smoke test catch those); per-tick allocation (see A7); broad Unity setters (`SetParent`, `isKinematic`, `Renderer.enabled`), whose allowlists would only grow.
+  Not analyzer rules: "server code calls a ServerRpc" and "client code calls a `[Server]` method" need a call graph, and both real bugs crossed a framework callback (B1 and the dedicated-server smoke test catch those); per-tick allocation (a budget in A5 instead); broad Unity setters (`SetParent`, `isKinematic`, `Renderer.enabled`), whose allowlists would only grow.
 - **A5 — EditMode audits** for what an analyzer can't see:
   - a player-scripts compile (`PlayerBuildInterface.CompilePlayerScripts`), which catches every editor-only compile break, not only `using`s;
   - every runtime `Shader.Find` literal (34 sites) resolves to an Always Included or referenced shader (`e496b5a3e`, `f61fdfab`);
   - every networked component that holds placement state implements `IPersistentSetup`, or carries an attribute saying why not;
   - `NetworkActorLifecycleAuditTests` widened to any `NetworkBehaviour` whose base declares a hand-written `Awake`.
+
+  - a GC budget: `mppm:breach-budget` already measures GC per `SS3D.Clock.*` channel; it fails over a per-channel limit instead of only logging (TECH_DEBT §2).
 
   The mutable-statics audit belongs to E2.
 - **A6 — Lock single owners in.**

@@ -176,7 +176,8 @@ members are pure; recoil is a function of time (`RangedWeaponItemExtension.Recoi
 
 **Lobby polling:** `LobbyUiSubSystem.RefreshSession` polls at 5 Hz for the whole session, including
 in-round. The handshakes and the 1 Hz `CmdReadServerSettings` poll it used to send moved to
-`ClientSessionSubSystem`, and the server pushes admin settings (tech-debt P6.6); the 5 Hz view refresh itself is P7.4.
+`ClientSessionSubSystem`, and the server pushes admin settings (tech-debt P6.6). P7.4's lobby split is done (`LobbyShellView`
+deleted, `PlayerSettingsPanel` shared); the 5 Hz view refresh itself is still open, deferred with the rest of November Phase 7.
 
 - Related: [interactions-runtime.md](systems/interactions-runtime.md), [inventory.md](systems/inventory.md)
 - Effort (interactions): [2026-07_interaction-controller-decomposition.md](../archive/architecture/2026-07_interaction-controller-decomposition.md) — shipped
@@ -225,7 +226,7 @@ selection/drop behavior or the Nuke Ops happy path.
 
 ### 1.11 StyleCop disabled repo-wide with no replacement gate
 
-**Resolved 2026-12-02** — see [§6 Resolved](#6-resolved). Open follow-up: `UNT0008` (`?.` on Unity objects) has
+**Resolved 2026-12-02** — see [§6 Resolved](#6-resolved). Open follow-up (fix the sites, then promote; [contributor-scale debt](2026-12_contributor-scale-debt.md) A4): `UNT0008` (`?.` on Unity objects) has
 321 sites in SS3D code and stays hidden in the rulesets; promote it to Error once they are fixed or suppressed.
 
 ### 1.12 Scene-wide `FindObjectsByType` calls in gameplay code, not just Editor tooling
@@ -248,8 +249,8 @@ What still scans, and why:
 - Bootstrap and lookup: `SystemsBootstrap`, `NetworkSystemsHub.EnsureSpawned`, `CameraSubSystem` (finds an
   inactive camera), the `SubSystems.Get` fallback (removed once no hits are logged for a while).
 - Debug and test code: `AreaDebugGizmoDrawer`, `ClientCanSeeContentOfAllContainers` (Hacks),
-  `AutomationSubSystem` (`UnauthorizedPlayer`, `CommandsController`; it leaves Systems in P8.1) and the other
-  `Systems/Testing` automation, `EntityDebugMenu` (finds the console per command).
+  `AutomationSubSystem` (`UnauthorizedPlayer`, `CommandsController`; it leaves Systems in
+  [contributor-scale G1](2026-12_contributor-scale-debt.md)) and the other `Systems/Testing` automation, `EntityDebugMenu` (finds the console per command).
 - `MapEditorGameplayHud` hides gameplay HUD roots by scene name (`GameObject.Find`).
 
 Analyzer rule SS3D0003 ([analyzer gate](systems/analyzer-gate.md#ss3d0003)) now fails the compile on any new scan;
@@ -375,7 +376,8 @@ ServerRpc of this kind with its check; the holes below are its `Unchecked` entri
 - **Combat one-shots** are still named by the client (`HumanoidBodyStateMachine.CmdFireTrigger`), but since
   tech-debt P1.6 the server replicates one only while the matching swing, shot, reload or throw it accepted is
   under way (`ClientTriggerRules`), and it picks melee vs ranged stance from its own inventory. Server-fired
-  one-shots are P4.2.
+  one-shots come with the upper-body model, [contributor-scale debt](2026-12_contributor-scale-debt.md) Phase F. Owner-sent pose state
+  (`CmdSetThrowReady`, `CmdSetMovementIntent`) is unvalidated: F3.
 
 - **Client-to-server broadcasts have no authority gate.** Analyzer rule SS3D0002 and G1 cover ServerRpcs only. Ten
   `ServerManager.RegisterBroadcast` handlers take client input with no recorded check: round state change
@@ -401,7 +403,7 @@ server/client eye delta; the margin itself waits on playtest logs (plan Q5).
   (`.Throw.cs:343`, `.Animation.cs:121`), against the animation pass's "one pending hand action" rule.
 - **"Can act" is defined five ways:** `Hand.CanUseHand` (`Hand.cs:58-66`),
   `HumanoidBodyStateMachine.CanPerformAction` (`:449`), `CombatDummyBootstrap.cs:81`, and the two timers.
-  `Hand.CanUseHand` also blocks the 2.2 s stand-up since tech-debt P2.8 (it used to let a body shoot or melee then); the five rules still need merging (P4.1).
+  `Hand.CanUseHand` also blocks the 2.2 s stand-up since tech-debt P2.8 (it used to let a body shoot or melee then); the five rules still need merging (F1).
 - **Pose:** `AnimationOrchestrator` arbitrates priority from its own timers (`:476-558`);
   `HumanoidIkController` reads Animator state hashes with a hard-coded swing list (`:17-22`) while the
   orchestrator derives its list from the swing table (`:109`); `Ragdoll` writes the Animator and
@@ -421,7 +423,8 @@ the server's hit zones. One-shots now travel as `BodyTimeline` events and `Netwo
 
 **Fix:** one server `HandActionScheduler` with one slot and one `CanAct(hand)` rule; interactions
 declare their own animation hint; the server fires one-shots after validating; IK reads one
-upper-body model (M–L).
+upper-body model; the procedural pose writers run in one ordered pipeline; the orchestrator is the only
+Animator writer (M–L). Scheduled as [contributor-scale debt](2026-12_contributor-scale-debt.md) Phase F (the November P4.1–P4.3, P4.5).
 
 ### 1.21 Item holder and visibility are written by many classes
 
@@ -453,12 +456,13 @@ showed its gauze loose in the locker). The current guard hides stored items thro
 `Item`. That holds only while every new hierarchy-wide writer knows the convention, and
 `forceRenderingOff` now has three writers of its own.
 
-**Fix:** a replicated holder on `Item`, applied by one routine on every peer; one
-`ServerReleaseToWorld` for drop, place and throw (M–L). In the same pass, give each rendered object
-one visibility owner that combines hide reasons (stored, out of view range, under the floor,
-occluded) and applies them once, with FishNet `UpdateHostVisibility` off and
-`OnHostVisibilityUpdated` feeding the view-range reason (M). That removes the stale renderer cache and
-the `EnableAllChildRenderers` workaround.
+Since then `RendererHiding` (`Rendering/URP/RendererHiding.cs`) has become the owner of `forceRenderingOff`,
+combining four hide reasons. `Renderer.enabled` still has no owner (§1.40).
+
+**Fix:** [contributor-scale debt](2026-12_contributor-scale-debt.md) Phase D: a replicated holder applied by one routine on every peer (D1); one
+`ServerReleaseToWorld` and one `ServerDelete` (D2); `RendererHiding` owning `Renderer.enabled` too, with FishNet
+`UpdateHostVisibility` off and `OnHostVisibilityUpdated` feeding the view-range reason (D3); ref-counted physics holds
+(D4); and `[SingleWriter]` locks on each (D5).
 
 ### 1.22 Map Editor trusts the client's partial map and assumes every command succeeded
 
@@ -506,10 +510,12 @@ reference Systems:
   the only UI assembly Systems may reference.
 
 **Guardrail (tech-debt G4):** `SystemsFolderCycleTests` counts pairs of `Systems/*` folders whose runtime
-`using SS3D.Systems.X` lines point both ways (52 on 2026-11-10 by its own count; the audit's 53 used a slightly
-different scan) and fails if the count rises.
+`using SS3D.Systems.X` lines point both ways and fails if the count rises. Its cap is 50, and the count is exactly 50
+(2026-12-04); counting fully qualified references too gives 55 (§1.36, A3).
 
-That removes ~25k lines from the recompile set (L).
+That removes ~25k lines from the recompile set (L). Scheduled: automation and UI views in [contributor-scale debt](2026-12_contributor-scale-debt.md) Phase G
+(the November P8.1, P8.5); the device controllers in C2 (P7.8); the Map Editor, console and bug reports stay deferred
+in the November Phase 8.
 
 ### 1.25 `SubSystems` registry lifecycle bugs and `Get` misuse — resolved 2026-11-10
 
@@ -533,7 +539,8 @@ See §6.
 
 - HUD/menu/MI visibility handling is copy-pasted (`MainHudSubSystem.cs:757-892` vs.
   `StoragePanelHost.cs:204-306`) and had drifted (StoragePanel didn't hide for the map editor until
-  tech-debt P2.7 added the same subscription). One arbiter replaces both copies in P7.2.
+  tech-debt P2.7 added the same subscription). One arbiter replaces both copies: [contributor-scale debt](2026-12_contributor-scale-debt.md) I3
+(the November P7.2, pulled forward).
 - Window drag exists three times (`StoragePanelView.cs:180-252`, `MachineWindow.cs:71-130`, the new
   `PanelDragManipulator`); the press-to-drag threshold three times with different values (5 px in
   `EquipmentGrid` / `HandsGearStrip`, 6 px in `StorageSlot`).
@@ -708,6 +715,11 @@ safe because "the pattern was fixed once."
 
 - Full list of pitfalls-with-fixes: [tile.md](systems/tile.md), [atmospherics.md](systems/atmospherics.md), [substances.md](systems/substances.md) § Pitfalls
 - **Coimbra PackageCache GC (Editor):** `ServiceLocator.GetChecked` builds `$"..."` assert messages every call (~724 B); `EventSystem.Invoke` pairs with unconditional `String.Format` in deep profiles. Lives in `com.coimbrastudios.core` — do not patch PackageCache; cache `IEventService` / avoid hot-path `GetChecked`, or vendor later. Area/device tile resolution still recomputed per electricity tick (`TileMap.TryGetAreaId` / `GetTileInFront`) — defer a cache pass after re-profile. See [core-subsystems.md](systems/core-subsystems.md).
+
+**Guard (planned, [contributor-scale debt](2026-12_contributor-scale-debt.md) A5):** an analyzer can't judge allocation without a growing exception list, so the
+guard is a budget: `mppm:breach-budget` already reads GC per `SS3D.Clock.*` channel, and it asserts a per-channel
+limit instead of only logging it. The procedural animation layer (~19k lines, every frame on every peer) and the 30 Hz
+`BodyTimeline` motion stream have had no profiling pass yet.
 
 **Per-tick allocation, measured 2026-11-11 (tech-debt P6.2).** Every `SimulationClock` channel fires inside an
 `SS3D.Clock.<name>` Profiler marker, so a capture shows each sim's per-tick GC directly (`mppm:breach-budget` with
