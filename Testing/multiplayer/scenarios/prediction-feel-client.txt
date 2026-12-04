@@ -1,0 +1,9 @@
+# Client side of the prediction feel test, played by hand: embarks, then hands the keyboard and camera to the predicted walker the host spawns beside the body (WASD, Caps Lock runs, [ ] latency, K server shove, J reset counters).
+wait_timeout 120
+wait_connected
+wait_round Ongoing
+wait_seconds 1
+ready
+embark
+assert_embarked
+spike_feel_drive

@@ -1,0 +1,11 @@
+# Guards: nothing; body network state Phase 4's hands-on feel test (Decision 15): the owner drives a predicted walker on Player2 at a chosen latency · Not cheaper because: it is a person's judgement of the feel, not a check
+# Main editor (host) side. Player2 runs scenarios/prediction-feel-client.txt and is played by hand; this holds until Player2 leaves or Play stops. Spike: not in the regular scenario set, never run by validate.sh.
+wait_timeout 120
+wait_connected
+wait_clients 1
+ready
+start_round
+wait_round Ongoing
+embark
+assert_embarked
+spike_feel 75 bots

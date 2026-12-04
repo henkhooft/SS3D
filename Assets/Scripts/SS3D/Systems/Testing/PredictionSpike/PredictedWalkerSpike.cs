@@ -62,7 +62,7 @@ namespace SS3D.Systems.Testing.PredictionSpike
         private MovementInertia.State _inertia;
         private float _verticalSpeed;
 
-        /// <summary>The controller's scripted input (the automation sets it; nothing reads the keyboard).</summary>
+        /// <summary>The controller's input: the automation's path, or the keyboard in the feel test (<see cref="PredictionFeelDriver"/>).</summary>
         public Vector3 ScriptedIntent { get; set; }
 
         public bool ScriptedRun { get; set; }
@@ -173,6 +173,14 @@ namespace SS3D.Systems.Testing.PredictionSpike
             PredictionSpikeStats.SetLatency(oneWayMs, packetLoss);
             CheatSpeedFactor = cheatSpeedFactor;
         }
+
+        /// <summary>Feel test: the owner picked a new latency; the server delays what it sends by the same amount.</summary>
+        [ServerRpc]
+        public void CmdSetLatency(int oneWayMs) => PredictionSpikeStats.SetLatency(oneWayMs);
+
+        /// <summary>Feel test: the server alone shoves this walker, so the owner sees what a correction looks like.</summary>
+        [ServerRpc]
+        public void CmdShove() => PendingServerNudge = 0.35f;
 
         [ServerRpc]
         public void CmdReport(string report)

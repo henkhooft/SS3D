@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.Linq;
 using FishNet;
 using FishNet.Connection;
+using SS3D.Core;
+using SS3D.Systems.Entities;
 using UnityEngine;
 
 namespace SS3D.Systems.Testing.PredictionSpike
@@ -36,13 +38,15 @@ namespace SS3D.Systems.Testing.PredictionSpike
 
         private static readonly List<GameObject> Floor = new();
 
-        public static bool Handles(string opcode) => opcode is "spike_floor" or "spike_window" or "spike_drive";
+        public static bool Handles(string opcode) => opcode is "spike_floor" or "spike_window" or "spike_drive" or "spike_feel" or "spike_feel_drive";
 
         public static IEnumerator Run(string opcode, string[] args, float timeoutSeconds) => opcode switch
         {
             "spike_floor" => BuildFloor(),
             "spike_window" => Window(args[0], int.Parse(args[1]), int.Parse(args[2]), args.Length > 3 ? args[3] : "none", timeoutSeconds),
             "spike_drive" => Drive(int.Parse(args[0]), timeoutSeconds),
+            "spike_feel" => Feel(int.Parse(args[0]), args.Length > 1 && args[1] == "bots"),
+            "spike_feel_drive" => FeelDrive(),
             _ => throw new InvalidOperationException($"PredictionSpikeAutomation has no step {opcode}"),
         };
 
@@ -198,6 +202,81 @@ namespace SS3D.Systems.Testing.PredictionSpike
                 }
 
                 PredictionSpikeStats.SetLatency(0);
+            }
+        }
+
+        /// <summary>
+        /// Host, feel test: spawns the client's walker beside its body on the station (and, with <paramref name="bots"/>,
+        /// one bot standing ahead and one pacing beside it), starts at <paramref name="oneWayMs"/> each way, and holds
+        /// until the client leaves. The client picks the latency from then on.
+        /// </summary>
+        private static IEnumerator Feel(int oneWayMs, bool bots)
+        {
+            GameObject prefab = LoadPrefab();
+            // The client embarks on its own, as slowly as its clone loads: wait for any remote client's body. Re-read the
+            // connections each frame; the one present first can be a stale attempt that goes away.
+            NetworkConnection client = null;
+            Transform body = null;
+            EntitySubSystem entities = SubSystems.Get<EntitySubSystem>();
+            while (body == null)
+            {
+                foreach (NetworkConnection candidate in InstanceFinder.ServerManager.Clients.Values)
+                {
+                    if (!candidate.IsLocalClient && candidate.IsActive && entities.TryGetSpawnedEntity(candidate, out Entity entity))
+                    {
+                        client = candidate;
+                        body = entity.transform;
+                        break;
+                    }
+                }
+
+                yield return null;
+            }
+
+            Vector3 at = body.position + body.forward * 1.5f + Vector3.up * 0.05f;
+            List<GameObject> spawned = new();
+            if (bots)
+            {
+                spawned.Add(SpawnBot(prefab, at + body.forward * 3f, PredictedWalkerSpike.StandingBot));
+                spawned.Add(SpawnBot(prefab, at + body.right * 2f, PredictedWalkerSpike.SweepingBot));
+            }
+
+            GameObject walker = UnityEngine.Object.Instantiate(prefab, at, Quaternion.identity);
+            InstanceFinder.ServerManager.Spawn(walker, client);
+            spawned.Add(walker);
+            PredictionSpikeStats.SetLatency(oneWayMs);
+            yield return new WaitForSeconds(0.5f);
+            walker.GetComponent<PredictedWalkerSpike>().TargetSetup(client, oneWayMs, 0f, 1f);
+            Debug.Log($"[prediction-spike] feel test: walker spawned for client {client.ClientId} at {oneWayMs} ms each way");
+            while (client.IsActive)
+            {
+                yield return null;
+            }
+
+            foreach (GameObject gone in spawned.Where(g => g != null))
+            {
+                InstanceFinder.ServerManager.Despawn(gone);
+            }
+
+            PredictionSpikeStats.SetLatency(0);
+        }
+
+        /// <summary>Client, feel test: hands the keyboard and camera to its walker, then holds until the walker goes.</summary>
+        private static IEnumerator FeelDrive()
+        {
+            PredictedWalkerSpike walker = null;
+            while (walker == null)
+            {
+                walker = PredictionSpikeStats.All.FirstOrDefault(w => w != null && w.IsOwner && w.IsSpawned);
+                yield return null;
+            }
+
+            // TargetSetup sets this peer's latency; give it a moment so the driver starts from the host's pick.
+            yield return new WaitForSeconds(1f);
+            PredictionFeelDriver.Attach(walker, PredictionSpikeStats.OneWayMs);
+            while (walker != null && walker.IsSpawned)
+            {
+                yield return null;
             }
         }
 

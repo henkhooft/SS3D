@@ -38,6 +38,24 @@ namespace SS3D.Systems.Testing.PredictionSpike
 
         public static IReadOnlyList<PredictedWalkerSpike> All => Walkers;
 
+        /// <summary>Owner reconciles measured in this window (the feel HUD reads these live).</summary>
+        public static int ReconcileCount => Reconciles;
+
+        public static int VisibleCount { get; private set; }
+
+        public static int LargeCount { get; private set; }
+
+        /// <summary>The latest correction that moved the walker at least <see cref="VisibleMetres"/> (metres).</summary>
+        public static float LastVisible { get; private set; }
+
+        public static float WorstCorrection { get; private set; }
+
+        /// <summary>When the latest visible correction happened (<see cref="Time.realtimeSinceStartup"/>), or -1.</summary>
+        public static float LastVisibleAt { get; private set; } = -1f;
+
+        /// <summary>FishNet's simulated one-way latency on this peer (ms).</summary>
+        public static int OneWayMs { get; private set; }
+
         public static void Register(PredictedWalkerSpike walker)
         {
             if (!Walkers.Contains(walker))
@@ -66,6 +84,11 @@ namespace SS3D.Systems.Testing.PredictionSpike
             Subscribe(InstanceFinder.NetworkManager);
             Corrections.Clear();
             Reconciles = 0;
+            VisibleCount = 0;
+            LargeCount = 0;
+            LastVisible = 0f;
+            WorstCorrection = 0f;
+            LastVisibleAt = -1f;
             ReconcileTicks = 0;
             ReconcileWorstTicks = 0;
             ServerStepTicks = 0;
@@ -80,6 +103,7 @@ namespace SS3D.Systems.Testing.PredictionSpike
         public static void SetLatency(int oneWayMs, float packetLoss = 0f)
         {
             FishNet.Managing.Transporting.LatencySimulator simulator = InstanceFinder.TransportManager.LatencySimulator;
+            OneWayMs = oneWayMs;
             simulator.SetLatency(oneWayMs);
             simulator.SetPacketLoss(packetLoss);
             simulator.SetEnabled(oneWayMs > 0 || packetLoss > 0f);
@@ -167,7 +191,20 @@ namespace SS3D.Systems.Testing.PredictionSpike
                 if (before.Key != null)
                 {
                     Reconciles++;
-                    Corrections.Add(Vector3.Distance(before.Value, before.Key.Position));
+                    float correction = Vector3.Distance(before.Value, before.Key.Position);
+                    Corrections.Add(correction);
+                    WorstCorrection = Mathf.Max(WorstCorrection, correction);
+                    if (correction >= VisibleMetres)
+                    {
+                        VisibleCount++;
+                        LastVisible = correction;
+                        LastVisibleAt = Time.realtimeSinceStartup;
+                    }
+
+                    if (correction >= 0.05f)
+                    {
+                        LargeCount++;
+                    }
                 }
             }
 
