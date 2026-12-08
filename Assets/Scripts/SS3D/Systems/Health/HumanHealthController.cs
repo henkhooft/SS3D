@@ -43,18 +43,18 @@ namespace SS3D.Systems.Health
         private WoundVfx _woundVfx;
         private HumanAnatomyController _anatomy;
         private Ragdoll _ragdoll;
-        private HumanoidCombatController _combatController;
-        private HumanoidBodyStateMachine _bodyState;
         private HumanInventory _inventory;
         private EvaGearController _evaGear;
         private bool _deathTriggered;
         private HealthBodyPresentation _presentation;
-        private Collider _chestZoneCollider;
-        private bool _chestZoneColliderResolved;
+        private HealthHitResponse _hitResponse;
+        private HealthEnvironmentCoupling _environmentCoupling;
 
         private HealthBodyPresentation Presentation => _presentation ??= new HealthBodyPresentation(GetComponent<Ragdoll>());
-        private bool _drivingLocalPresentation;
-        private HealthEnvironmentState _environment = HealthEnvironmentState.SafeDefault;
+        private HealthHitResponse HitResponse => _hitResponse ??= new HealthHitResponse(this);
+        private HealthEnvironmentCoupling EnvironmentCoupling =>
+            _environmentCoupling ??= new HealthEnvironmentCoupling(this, _zones, _organs);
+        private readonly HealthLocalFeedback _localFeedback = new();
         private readonly HealthVocalAudio _vocalAudio = new();
 
         private readonly SyncVar<HealthSnapshot> _snapshot = new(HealthSnapshot.Default);
@@ -79,36 +79,9 @@ namespace SS3D.Systems.Health
         public HealthDebugDetail DebugDetail => _debugDetail.Value;
 
         /// <summary>
-        /// The chest zone's collider, found once: the chest is never severed, and hit resolution reads it on every
-        /// round (<see cref="ZoneTargetResolver.LateralSide(HumanHealthController, Vector3)"/>). Null if the body has none.
+        /// The chest zone's collider, found once (<see cref="HealthHitResponse.ChestZoneCollider"/>). Null if the body has none.
         /// </summary>
-        public Collider ChestZoneCollider
-        {
-            get
-            {
-                if (!_chestZoneColliderResolved)
-                {
-                    _chestZoneCollider = FindChestZoneCollider();
-                    _chestZoneColliderResolved = true;
-                }
-
-                return _chestZoneCollider;
-            }
-        }
-
-        private Collider FindChestZoneCollider()
-        {
-            ZoneTargetCollider[] colliders = GetComponentsInChildren<ZoneTargetCollider>(true);
-            for (int i = 0; i < colliders.Length; i++)
-            {
-                if (colliders[i].Zone == BodyZone.Chest && colliders[i].TryGetComponent(out Collider physicsCollider))
-                {
-                    return physicsCollider;
-                }
-            }
-
-            return null;
-        }
+        public Collider ChestZoneCollider => HitResponse.ChestZoneCollider;
 
         public float GetStoredOrganFunction(OrganType type)
         {
@@ -172,7 +145,7 @@ namespace SS3D.Systems.Health
 
             _woundVfx?.ApplySnapshot(_snapshot.Value);
             ApplySeveranceVisualsFromSnapshot(_snapshot.Value);
-            ApplyScreenEffectsFromSnapshot(_snapshot.Value);
+            _localFeedback.ApplyScreenEffectsFromSnapshot(_entity, _snapshot.Value);
         }
 
         /// <summary>
@@ -243,7 +216,7 @@ namespace SS3D.Systems.Health
                 _entity.OnMindChanged -= HandleMindChangedForLocalFeedback;
             }
 
-            ClearScreenEffectsIfDriving();
+            _localFeedback.ClearScreenEffectsIfDriving();
 
             base.OnDestroyed();
         }
@@ -289,14 +262,10 @@ namespace SS3D.Systems.Health
 
         /// <summary>Where the hit about to land this frame comes from (the attacker's hand or muzzle): its reaction pushes away from it.</summary>
         [Server]
-        public void ServerNoteHitFrom(Vector3 origin)
-        {
-            _hitFrom = origin;
-            _hitFromFrame = Time.frameCount;
-        }
+        public void ServerNoteHitFrom(Vector3 origin) => HitResponse.NoteHitFrom(origin);
 
-        private Vector3 _hitFrom;
-        private int _hitFromFrame = -1;
+        /// <summary>Where the hit landing this frame came from, if its attacker said (<see cref="ServerNoteHitFrom"/>).</summary>
+        public Vector3? NotedHitFrom => HitResponse.NotedHitFrom;
 
         protected override void OnAwake()
         {
@@ -336,7 +305,7 @@ namespace SS3D.Systems.Health
 
             float incomingBrute = brute;
             float incomingBurn = burn;
-            (brute, burn) = ApplyArmorAbsorption(zone, brute, burn);
+            (brute, burn) = HealthHitResponse.ApplyArmorAbsorption(_inventory, zone, brute, burn);
 
             ZoneDamageState state = _zones[index];
             WoundSeverity before = HealthSimulation.ApplyZoneHit(ref state, zone, brute, burn, bruteType);
@@ -366,7 +335,7 @@ namespace SS3D.Systems.Health
 
             if (preArmor > 0f)
             {
-                ApplyHitReaction(zone, before, preArmor);
+                HitResponse.ApplyHitReaction(zone, before, preArmor, _deathTriggered);
             }
 
             if (brute >= HealthConstants.BloodSprayMinBrute)
@@ -378,127 +347,9 @@ namespace SS3D.Systems.Health
             }
         }
 
-        /// <summary>
-        /// The body's reaction to a hit, from its damage before armor (combat.md §5): a heavy hit staggers a standing
-        /// body, any other hit only flinches it, and a hit on a wounded leg trips a sprinting one (health.md §5).
-        /// Ragdolled bodies don't react.
-        /// </summary>
-        private Vector3? HitFrom() => NotedHitFrom;
-
-        /// <summary>Where the hit landing this frame came from, if its attacker said (<see cref="ServerNoteHitFrom"/>).</summary>
-        public Vector3? NotedHitFrom => _hitFromFrame == Time.frameCount ? _hitFrom : null;
-
-        [Server]
-        private void ApplyHitReaction(BodyZone zone, WoundSeverity before, float preArmor)
-        {
-            if (_ragdoll == null)
-            {
-                _ragdoll = GetComponent<Ragdoll>();
-            }
-
-            if (_deathTriggered || (_ragdoll != null && _ragdoll.Presentation.IsRagdolled()))
-            {
-                return;
-            }
-
-            if (_bodyState == null)
-            {
-                _bodyState = GetComponent<HumanoidBodyStateMachine>();
-            }
-
-            bool standing = _ragdoll == null || _ragdoll.Presentation == BodyPresentationState.Locomotion;
-            if (standing && _ragdoll != null && _bodyState != null
-                && HitReaction.ShouldTrip(zone, before, _bodyState.Snapshot.MovementSpeed))
-            {
-                _ragdoll.ServerKnockdownAtLeast(HealthConstants.SprintTripSeconds);
-                return;
-            }
-
-            if (_combatController == null)
-            {
-                _combatController = GetComponent<HumanoidCombatController>();
-            }
-
-            if (standing && HitReaction.IsStagger(preArmor) && _combatController != null)
-            {
-                float t = Mathf.Clamp01(preArmor / (HealthConstants.HeavyHitStaggerDamage * 2f));
-                // Keep stagger through most of the flinch clip so Additive Flinch weight can lerp out softly.
-                _combatController.OnHitReceived(Mathf.Lerp(0.55f, 0.85f, t), HitFrom());
-                return;
-            }
-
-            _bodyState?.ApplyFlinch(HitReaction.FlinchStrength(preArmor), HitFrom());
-        }
-
-        /// <summary>
-        /// Runs incoming damage through every worn armor piece covering this zone before it reaches
-        /// the limb model (Documents/design/armor.md §2). Pieces are layered outermost first — each
-        /// one's absorption reduces the running remainder before the next piece sees it. Damage left
-        /// after every layer punctures the outermost sealed piece covering the zone (armor.md §3).
-        /// </summary>
-        [Server]
-        private (float Brute, float Burn) ApplyArmorAbsorption(BodyZone zone, float brute, float burn)
-        {
-            if (_inventory == null)
-            {
-                return (brute, burn);
-            }
-
-            SealedGearItemExtension outermostSeal = null;
-
-            foreach (AttachedContainer container in _inventory.Containers
-                .Where(worn => worn.Type.IsWornSlot())
-                .OrderBy(worn => ArmorSimulation.LayerRank(worn.Type)))
-            {
-                foreach (Item item in container.Items)
-                {
-                    if (!item.TryGetComponent(out ArmorItemExtension armor) || !armor.Profile.CoveredZones.Contains(zone))
-                    {
-                        continue;
-                    }
-
-                    if (outermostSeal == null)
-                    {
-                        item.TryGetComponent(out outermostSeal);
-                    }
-
-                    (brute, burn) = armor.ServerAbsorb(brute, burn);
-                }
-            }
-
-            if (outermostSeal != null && ArmorSimulation.ReachesLimb(brute, burn))
-            {
-                outermostSeal.ServerBreach();
-            }
-
-            return (brute, burn);
-        }
-
         /// <summary>Whether an intact worn piece with <see cref="ArmorProfile.BlocksStun"/> covers this zone.</summary>
         [Server]
-        public bool ServerZoneBlocksStun(BodyZone zone)
-        {
-            if (_inventory == null)
-            {
-                return false;
-            }
-
-            foreach (AttachedContainer container in _inventory.Containers.Where(worn => worn.Type.IsWornSlot()))
-            {
-                foreach (Item item in container.Items)
-                {
-                    if (item.TryGetComponent(out ArmorItemExtension armor)
-                        && armor.Profile.BlocksStun
-                        && armor.Integrity > 0f
-                        && armor.Profile.CoveredZones.Contains(zone))
-                    {
-                        return true;
-                    }
-                }
-            }
-
-            return false;
-        }
+        public bool ServerZoneBlocksStun(BodyZone zone) => HealthHitResponse.ZoneBlocksStun(_inventory, zone);
 
         [Server]
         public void ApplyTreatment(BodyZone zone, float bruteHeal = 0f, float burnHeal = 0f, bool stopBleeding = false, bool applySplint = false)
@@ -775,250 +626,7 @@ namespace SS3D.Systems.Health
                 return;
             }
 
-            TickHealthFromEnvironment();
-        }
-
-        [Server]
-        private void TickHealthFromEnvironment()
-        {
-            if (HealthEnvironmentSettings.AtmosphericDamageDisabled)
-            {
-                _environment = HealthEnvironmentState.SafeDefault;
-                TickHealth(atmosphereO2: 1f, toxinIntake: HealthConstants.BaseToxinIntake);
-                return;
-            }
-
-            // Invincibility stops the harm, not the reading: its owner still sees what the air is doing.
-            if (EntityInvincibility.IsInvincible(this))
-            {
-                _environment = ApplyInternals(ApplyWornSeal(SampleEnvironmentAtBody()));
-                TickHealth(atmosphereO2: 1f, toxinIntake: HealthConstants.BaseToxinIntake);
-                return;
-            }
-
-            _environment = ApplyInternals(ApplyWornSeal(SampleEnvironmentAtBody()));
-            ApplyEnvironmentalExposure(_environment);
-            ApplyBreathExchange(_environment);
-
-            float toxinIntake = HealthEnvironmentExposure.ToxinIntakeFromPlasma(
-                _environment.PlasmaMoleFraction);
-            TickHealth(_environment.AtmosphereBreathability, toxinIntake);
-        }
-
-        /// <summary>
-        /// Suit and helmet seal together; a missing or breached piece breaks the whole seal (armor.md §3).
-        /// </summary>
-        [Server]
-        private HealthEnvironmentState ApplyWornSeal(HealthEnvironmentState env)
-        {
-            SealedGearItemExtension suit = FindWornSeal(ContainerType.ExoSuit);
-            SealedGearItemExtension helmet = FindWornSeal(ContainerType.Head);
-
-            env.IsBreached = (suit != null && suit.IsBreached) || (helmet != null && helmet.IsBreached);
-            if (suit != null && helmet != null && !env.IsBreached)
-            {
-                env.IsSealed = true;
-                env.HeatProtection = Mathf.Min(suit.HeatProtection, helmet.HeatProtection);
-            }
-
-            return env;
-        }
-
-        /// <summary>
-        /// While internals are on, the breath comes from the tank and is drawn from it (armor.md §3).
-        /// </summary>
-        [Server]
-        private HealthEnvironmentState ApplyInternals(HealthEnvironmentState env)
-        {
-            GasTankItemExtension tank = _evaGear != null ? _evaGear.ServerBreathingTank() : null;
-            if (tank == null)
-            {
-                return env;
-            }
-
-            GasTankMix breathed = tank.Contents;
-            tank.ServerDraw(HealthEnvironmentExposure.BreathOxygenMoles(1f, LungFunction01()));
-            return HealthEnvironmentExposure.BreatheFromTank(env, breathed, tank.Fill);
-        }
-
-        private float LungFunction01()
-        {
-            return HealthSimulation.StoredLungFunction01(_organs);
-        }
-
-        private SealedGearItemExtension FindWornSeal(ContainerType slot)
-        {
-            if (_inventory == null)
-            {
-                return null;
-            }
-
-            // TryGetTypeContainer, not Containers: that copies the list, and this runs for every body every tick.
-            for (int i = 0; _inventory.TryGetTypeContainer(slot, i, out AttachedContainer container); i++)
-            {
-                foreach (Item item in container.Items)
-                {
-                    if (item.TryGetComponent(out SealedGearItemExtension seal))
-                    {
-                        return seal;
-                    }
-                }
-            }
-
-            return null;
-        }
-
-        [Server]
-        private HealthEnvironmentState SampleEnvironmentAtBody()
-        {
-            if (!SubSystems.TryGet(out TileSubSystem tiles)
-                || tiles.CurrentMap == null
-                || !SubSystems.TryGet(out AtmosSubSystem atmos)
-                || atmos.Simulation == null)
-            {
-                return HealthEnvironmentState.SafeDefault;
-            }
-
-            TileCoord coord = tiles.QueryService.WorldToTile(Transform.position, tiles.CurrentMap.MapId);
-            AtmosSimulation simulation = atmos.Simulation;
-
-            HumanoidSupportState support = HumanoidSpaceSupport.GetSupportAt(Transform.position);
-            if (support == HumanoidSupportState.Unknown)
-            {
-                // Map/AOI not ready — same spirit as missing Tile/Atmos above.
-                return HealthEnvironmentState.SafeDefault;
-            }
-
-            // Off the atmos grid (past chunk extents) or no plenum: open space stays vacuum.
-            if (support == HumanoidSupportState.Unsupported)
-            {
-                if (simulation.TryGetCellDebugInfo(coord, out AtmosCellDebugInfo vacuumInfo))
-                {
-                    return HealthEnvironmentExposure.FromVacuumCell(
-                        vacuumInfo.Temperature,
-                        vacuumInfo.BurnIntensity);
-                }
-
-                return HealthEnvironmentExposure.FromVacuumCell(
-                    AtmosConstants.SpaceTemperature,
-                    burnIntensity: 0f);
-            }
-
-            if (!simulation.TryGetCellDebugInfo(coord, out AtmosCellDebugInfo info))
-            {
-                // Floor present but atmos cell missing (init gap) — do not treat as space.
-                return HealthEnvironmentState.SafeDefault;
-            }
-
-            if (info.State == AtmosCellState.Vacuum)
-            {
-                return HealthEnvironmentExposure.FromVacuumCell(info.Temperature, info.BurnIntensity);
-            }
-
-            if (AtmosAreaSampler.TrySampleTile(coord, simulation, out AtmosAreaSample sample))
-            {
-                return HealthEnvironmentExposure.FromTileSample(sample, isVacuum: false, info.BurnIntensity);
-            }
-
-            // Empty / zero-mole cell that isn't flagged vacuum yet — treat as unbreathable.
-            return HealthEnvironmentExposure.FromVacuumCell(info.Temperature, info.BurnIntensity);
-        }
-
-        [Server]
-        private void ApplyEnvironmentalExposure(HealthEnvironmentState env)
-        {
-            // Heat / cold / fire: surface burn across the whole body (slow per zone).
-            float burn = HealthEnvironmentExposure.EnvironmentalBurnDamage(
-                env.TemperatureKelvin,
-                env.BurnIntensity,
-                env.IsSealed,
-                env.HeatProtection);
-            if (burn > 0f)
-            {
-                for (int zone = 0; zone < _zones.Length; zone++)
-                {
-                    ApplyEnvironmentalZoneBurn((BodyZone)zone, burn);
-                }
-            }
-
-            // Pressure extremes: lung barotrauma — not chest burn.
-            float lungDamage = HealthEnvironmentExposure.PressureLungDamage(
-                env.PressureKpa,
-                env.IsVacuum,
-                env.IsSealed);
-            if (lungDamage > 0f)
-            {
-                OrganSimulation.ApplyLungDamage(_organs, lungDamage);
-            }
-        }
-
-        [Server]
-        private void ApplyEnvironmentalZoneBurn(BodyZone zone, float burn)
-        {
-            int index = (int)zone;
-            if (index < 0 || index >= _zones.Length || burn <= 0f)
-            {
-                return;
-            }
-
-            ZoneDamageState state = _zones[index];
-            if (state.IsSevered)
-            {
-                return;
-            }
-
-            state.Burn += burn;
-            HealthSimulation.RefreshZoneDerivedState(ref state, zone);
-            HealthSimulation.RefreshBleeding(ref state, zone);
-
-            _zones[index] = state;
-            // Temp/fire burn is dermal — do not cascade chest burn into heart/lung organ
-            // damage here; pressure owns lung trauma via ApplyLungDamage.
-        }
-
-        [Server]
-        private void ApplyBreathExchange(HealthEnvironmentState env)
-        {
-            // Internals breathe from the tank and exhale nothing into the room, so atmos cells stay asleep.
-            if (!env.HasSample || env.IsVacuum || env.OnInternals || env.AtmosphereBreathability <= 0f)
-            {
-                return;
-            }
-
-            if (!SubSystems.TryGet(out TileSubSystem tiles)
-                || tiles.CurrentMap == null
-                || !SubSystems.TryGet(out AtmosSubSystem atmos)
-                || atmos.Simulation == null)
-            {
-                return;
-            }
-
-            float request = HealthEnvironmentExposure.BreathOxygenMoles(
-                env.AtmosphereBreathability,
-                LungFunction01());
-            if (request <= 0f)
-            {
-                return;
-            }
-
-            TileCoord coord = tiles.QueryService.WorldToTile(Transform.position, tiles.CurrentMap.MapId);
-            AtmosSimulation simulation = atmos.Simulation;
-            if (!simulation.TryRemoveMoles(
-                    coord,
-                    AtmosConstants.Oxygen,
-                    request,
-                    out float removed,
-                    out float sourceTemperature)
-                || removed <= 0f)
-            {
-                return;
-            }
-
-            simulation.TryAddMolesAtTemperature(
-                coord,
-                AtmosConstants.CarbonDioxide,
-                removed,
-                sourceTemperature);
+            EnvironmentCoupling.TickHealthFromEnvironment(_inventory, _evaGear);
         }
 
         [Server]
@@ -1049,7 +657,7 @@ namespace SS3D.Systems.Health
         {
             HealthSnapshot snapshot = HealthSimulation.BuildSnapshot(_pools, _zones, _organs, _shock, _snapshot.Value.State);
             snapshot = HealthSimulation.ApplyUnsteady(snapshot, Time.time < _unsteadyUntil);
-            snapshot.Environment = _environment;
+            snapshot.Environment = EnvironmentCoupling.Current;
             bool lostArmControl = _snapshot.Value.CanUseArms && !snapshot.CanUseArms;
             int dropArms = HealthSimulation.HeldItemDropMask(_snapshot.Value, snapshot, armDropHit);
 
@@ -1066,7 +674,7 @@ namespace SS3D.Systems.Health
             }
 
             // Same host gap for local screen overlays and HUD alert consumers.
-            ApplyScreenEffectsFromSnapshot(snapshot);
+            _localFeedback.ApplyScreenEffectsFromSnapshot(_entity, snapshot);
             _vocalAudio.OnSnapshot(Transform.position, snapshot);
             SnapshotChanged?.Invoke(snapshot);
         }
@@ -1075,7 +683,7 @@ namespace SS3D.Systems.Health
         {
             _woundVfx?.ApplySnapshot(newValue);
             ApplySeveranceVisualsFromSnapshot(newValue);
-            ApplyScreenEffectsFromSnapshot(newValue);
+            _localFeedback.ApplyScreenEffectsFromSnapshot(_entity, newValue);
             SnapshotChanged?.Invoke(newValue);
         }
 
@@ -1083,60 +691,12 @@ namespace SS3D.Systems.Health
         private void RpcHitFlash(NetworkConnection target, float viewKick)
         {
             // Belt-and-suspenders: only flash while this body still has a local living mind.
-            if (!IsLocalOwnerMind() || _deathTriggered || _snapshot.Value.State == HealthState.Dead)
+            if (!HealthLocalFeedback.IsLocalOwnerMind(_entity) || _deathTriggered || _snapshot.Value.State == HealthState.Dead)
             {
                 return;
             }
 
-            SubSystems.GetOrNull<ScreenEffectsSubSystem>()?.TriggerHitFlash();
-            // The victim's own view kicks with the flinch (combat.md §5).
-            if (SceneRegistry<CameraFollow>.Count > 0)
-            {
-                SceneRegistry<CameraFollow>.All[0].AddImpulse(viewKick, HealthConstants.ViewKickSeconds);
-            }
-        }
-
-        private void ApplyScreenEffectsFromSnapshot(HealthSnapshot snapshot)
-        {
-            if (!IsLocalOwnerMind())
-            {
-                return;
-            }
-
-            _drivingLocalPresentation = true;
-            ScreenEffectsSubSystem effects = SubSystems.Get<ScreenEffectsSubSystem>();
-            PersonalAudioSubSystem personalAudio = SubSystems.Get<PersonalAudioSubSystem>();
-            if (snapshot.State == HealthState.Dead)
-            {
-                HealthScreenEffectMapper.Clear(effects);
-                AtmosScreenEffectMapper.Clear(effects);
-                HealthPersonalAudioMapper.Clear(personalAudio);
-                return;
-            }
-
-            HealthScreenEffectMapper.Apply(snapshot, effects);
-            AtmosScreenEffectMapper.Apply(snapshot.Environment, effects);
-            HealthPersonalAudioMapper.Apply(snapshot, personalAudio);
-        }
-
-        private void ClearScreenEffectsIfDriving()
-        {
-            if (!_drivingLocalPresentation)
-            {
-                return;
-            }
-
-            _drivingLocalPresentation = false;
-            ScreenEffectsSubSystem effects = SubSystems.Get<ScreenEffectsSubSystem>();
-            HealthScreenEffectMapper.Clear(effects);
-            AtmosScreenEffectMapper.Clear(effects);
-            HealthPersonalAudioMapper.Clear(SubSystems.Get<PersonalAudioSubSystem>());
-        }
-
-        private bool IsLocalOwnerMind()
-        {
-            return _entity != null && _entity.Mind != null
-                && _entity.Mind != Mind.Empty && _entity.Mind.IsOwner;
+            HealthLocalFeedback.PlayHitFlash(viewKick);
         }
 
         /// <summary>Server: a body that stood up from a timed knockdown goes straight back to what health says.</summary>
@@ -1169,11 +729,11 @@ namespace SS3D.Systems.Health
         {
             if (mind == null || !mind.IsOwner)
             {
-                ClearScreenEffectsIfDriving();
+                _localFeedback.ClearScreenEffectsIfDriving();
                 return;
             }
 
-            ApplyScreenEffectsFromSnapshot(_snapshot.Value);
+            _localFeedback.ApplyScreenEffectsFromSnapshot(_entity, _snapshot.Value);
         }
 
         [Client]
