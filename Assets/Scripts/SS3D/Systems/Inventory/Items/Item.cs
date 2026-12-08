@@ -90,7 +90,7 @@ namespace SS3D.Systems.Inventory.Items
 
         private float _nextSupportCheckTime;
 
-        private Sprite _sprite;
+        private ItemIconProvider _icon;
 
         [Header("Attachment settings")]
 
@@ -267,9 +267,12 @@ namespace SS3D.Systems.Inventory.Items
         /// </summary>
         public Sprite ItemSprite
         {
-            get => InventorySprite();
-            set => _sprite = value;
+            get => Icon.SlotSprite;
+            set => Icon.SlotSprite = value;
         }
+
+        /// <summary>Created on first use: <c>Instantiate</c> does not copy it, so an icon clone gets its own.</summary>
+        private ItemIconProvider Icon => _icon ??= new ItemIconProvider(this);
         
         /// <summary>
         /// The item's own scale, from its prefab. Hands sit under the character's armature, which the
@@ -442,16 +445,6 @@ namespace SS3D.Systems.Inventory.Items
         }
 
 
-        [ServerOrClient]
-        private Sprite InventorySprite()
-        {
-            if (_sprite == null)
-            {
-                _sprite = GenerateIcon();
-            }
-            return _sprite;
-        }
-
         /// <summary>
         /// Destroys this item
         /// </summary>
@@ -524,27 +517,6 @@ namespace SS3D.Systems.Inventory.Items
             }
         }
         
-        /// <summary>
-        /// Removes any interaction outline shells (added by <see cref="SS3D.Systems.Interactions.InteractionOutlineView"/>)
-        /// from a preview clone, so they can't leak into generated icons.
-        /// Must DestroyImmediate: Coimbra Dispose → Destroy is end-of-frame, but the preview camera
-        /// renders in this frame while hover shells are still enabled.
-        /// </summary>
-        private static void RemoveInteractionOutlines(Transform root)
-        {
-            for (int i = root.childCount - 1; i >= 0; i--)
-            {
-                Transform child = root.GetChild(i);
-                if (child.name == SS3D.Systems.Interactions.InteractionOutlineView.OutlineObjectName)
-                {
-                    UnityEngine.Object.DestroyImmediate(child.gameObject);
-                    continue;
-                }
-
-                RemoveInteractionOutlines(child);
-            }
-        }
-
         /// <param name="visible">Should the item be visible</param>
         [ServerOrClient]
         public void SetVisibility(bool visible)
@@ -765,107 +737,15 @@ namespace SS3D.Systems.Inventory.Items
         /// Equipment-doll worn slots pass <paramref name="preferWornShape"/>.
         /// </summary>
         [ServerOrClient]
-        public Sprite GetHudSprite(bool preferWornShape = false)
-        {
-            if (preferWornShape && TryGetComponent(out ClothingItemPresentation clothingPresentation))
-            {
-                Sprite worn = clothingPresentation.GetWornHudSprite(this);
-                if (worn != null)
-                {
-                    return worn;
-                }
-            }
+        public Sprite GetHudSprite(bool preferWornShape = false) => Icon.GetHudSprite(preferWornShape);
 
-            return ItemSprite;
-        }
-
-        // Generate preview of the same object, but without stored items. The game uses 128 px; the icon baker asks for more.
+        /// <summary>
+        /// Generate preview of the same object, but without stored items. The game uses 128 px; the icon baker asks for
+        /// more. <see cref="ItemIconProvider.Generate"/> renders it.
+        /// </summary>
         [ServerOrClient]
-        public Sprite GenerateIcon(bool useWornShapedForm = false, int size = 128)
-        {
-#if UNITY_SERVER
-            // Icon generation renders a camera to produce a preview texture, which is unavailable and
-            // unnecessary on a dedicated server (no shaders are included in the build for it to use).
-            return null;
-#else
-            // Same for headless / -nographics clients (multiplayer harness): NullGfxDevice cannot
-            // run RuntimePreviewGenerator without URP GraphicsBuffer/Blitter exceptions.
-            if (UnityEngine.Application.isBatchMode
-                || SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
-            {
-                return null;
-            }
-
-            Quaternion previousPreviewRotation = RuntimePreviewGenerator.PreviewRotation;
-            RuntimePreviewGenerator.PreviewRotation = useWornShapedForm ? WorldRestRotation : IconRotation; // worn: the camera frames the folded form only
-
-            // Find stored items
-            AttachedContainer[] containers = GetComponentsInChildren<AttachedContainer>();
-            // If stored items are found, temporarily set their parents to null,
-            // so IconPreviewGenerator won't generate stored items
-            Dictionary<Transform, Transform> storedItemsWithParents = new Dictionary<Transform, Transform>();
-            Transform previewObject = null;
-            Sprite icon = null;
-            try
-            {
-                foreach (AttachedContainer attachedContainer in containers)
-                {
-                    IEnumerable<Item> storedItems = attachedContainer.Items;
-                    foreach (Item item in storedItems)
-                    {
-                        Transform itemTransform = item.transform;
-                        storedItemsWithParents.Add(itemTransform, itemTransform.parent);
-                    }
-                }
-                foreach (Transform storedItem in storedItemsWithParents.Keys)
-                {
-                    storedItem.parent = null;
-                }
-
-                // Stay in a loaded scene until bake finishes. HideAndDontSave makes
-                // scene.IsValid() false, so RuntimePreviewGenerator re-clones; ClothingItemPresentation.Awake
-                // then ApplyWorldForm and a worn bake becomes the folded pile again.
-                previewObject = Instantiate(transform, null, false);
-                previewObject.GetComponent<Item>().PrepareIconClone(useWornShapedForm);
-
-                try
-                {
-                    // Bright full-toon ObjectIcon — not live half-toon world mats.
-                    Texture2D texture = IconPreviewGenerator.Generate(previewObject, size, size);
-                    if (texture == null)
-                    {
-                        Log.Warning(this, "Can't generate icon for " + name + ".");
-                        icon = null;
-                    }
-                    else
-                    {
-                        icon = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
-                            new Vector2(0.5f, 0.5f), 100);
-                        icon.name = transform.name;
-                    }
-                }
-                catch (NullReferenceException)
-                {
-                    Log.Warning(this, "Can't generate icon for " + name + ".");
-                    icon = null;
-                }
-            }
-            finally
-            {
-                RuntimePreviewGenerator.PreviewRotation = previousPreviewRotation;
-                if (previewObject != null)
-                {
-                    previewObject.gameObject.Dispose(false);
-                }
-                foreach (KeyValuePair<Transform, Transform> storedItemWithParent in storedItemsWithParents)
-                {
-                    storedItemWithParent.Key.parent = storedItemWithParent.Value;
-                }
-            }
-
-            return icon;
-#endif
-        }
+        public Sprite GenerateIcon(bool useWornShapedForm = false, int size = 128) =>
+            Icon.Generate(useWornShapedForm, size);
 
         /// <summary>
         /// Sets up a throwaway clone of this item to render as its icon: no outline shells, clothing in one form, renderers
@@ -874,29 +754,7 @@ namespace SS3D.Systems.Inventory.Items
         [ServerOrClient]
         public void PrepareIconClone(bool useWornShapedForm)
         {
-            RemoveInteractionOutlines(transform);
-            ClothingItemPresentation presentation = GetComponent<ClothingItemPresentation>();
-            if (presentation != null)
-            {
-                presentation.PrepareIconPreview(useWornShapedForm);
-            }
-
-            if (!useWornShapedForm || presentation == null)
-            {
-                SetVisibility(true);
-                return;
-            }
-
-            // Not SetVisibility (it re-applies the folded form): worn children start disabled, a stored item's clone hidden.
-            presentation.ApplyWornShapedForm();
-            foreach (Renderer childRenderer in GetComponentsInChildren<Renderer>(true))
-            {
-                if (!SS3D.Systems.Interactions.InteractionOutlineView.IsOutlineRenderer(childRenderer))
-                {
-                    childRenderer.enabled = true;
-                    childRenderer.forceRenderingOff = false;
-                }
-            }
+            Icon.PrepareClone(useWornShapedForm);
         }
 
         /// <summary>
@@ -941,32 +799,7 @@ namespace SS3D.Systems.Inventory.Items
         /// </summary>
         private void OnDrawGizmos()
         {
-            if (EditorApplication.isPlaying || UnityEditor.SceneManagement.PrefabStageUtility.GetCurrentPrefabStage() == null)
-            {
-                return;
-            }
-
-            GameObject marker = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Models/Other/HoldGizmo.fbx");
-            Mesh mesh = marker != null ? marker.GetComponent<MeshFilter>().sharedMesh : null;
-            if (mesh == null)
-            {
-                return;
-            }
-
-            // F out the knuckles, U toward the thumb, D away: the hold bone has the knuckles along -X (the left's +X)
-            // and the thumb along +Z. The marker's own import turn keeps its labels readable.
-            Gizmos.color = new Color32(255, 120, 20, 170);
-            if (AttachmentPoint != null)
-            {
-                Gizmos.DrawWireMesh(mesh, AttachmentPoint.position,
-                    AttachmentPoint.rotation * Quaternion.AngleAxis(90f, Vector3.forward) * marker.transform.localRotation);
-            }
-
-            if (AttachmentPointAlt != null && AttachmentPointAlt != AttachmentPoint)
-            {
-                Gizmos.DrawWireMesh(mesh, AttachmentPointAlt.position,
-                    AttachmentPointAlt.rotation * Quaternion.AngleAxis(-90f, Vector3.forward) * marker.transform.localRotation);
-            }
+            ItemHoldGizmo.Draw(this);
         }
 #endif
         #endregion
