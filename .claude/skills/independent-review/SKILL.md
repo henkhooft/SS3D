@@ -31,7 +31,7 @@ Arguments: a PR number on `RE-SS3D/SS3D` (required); `--out <dir>` (default `rev
 4. **Scope and size.**
    - Is this one **delivery**, or several riding together? Are there **stray** files? Both come from the deliveries list in step 2.
    - Needless complexity, a simpler approach that would do.
-   - Any guardrail pushed past or raised: the `SystemsFolderCycleTests` cap, the analyzer suppression counts. Class-size growth is the **Class size** check's to block, settled by a split or a maintainer's `class-size-waived` label: note it if the growth hides a split worth making, never block on it again.
+   - Any guardrail pushed past or raised: the `SystemsFolderCycleTests` cap, the analyzer suppression counts. Class-size growth is the **Class size** check's to block, settled by a split or a maintainer's `class-size-waived` label: note it if the growth hides a split worth making, never block on it again. Do block a type over 900 lines that the diff keeps at or under its develop size by squeezing: statements joined onto one line, comments or XML docs condensed or deleted, blank lines dropped around new code.
    - This dimension owns the final sort in step 5.
 
 **Ratings:**
