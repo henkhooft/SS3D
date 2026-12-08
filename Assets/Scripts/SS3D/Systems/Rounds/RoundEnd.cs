@@ -7,10 +7,7 @@ using FishNet.Object.Synchronizing;
 using SS3D.Core;
 using SS3D.Logging;
 using SS3D.Systems.Comms;
-using SS3D.Systems.Entities;
-using SS3D.Systems.Entities.Humanoid;
 using SS3D.Systems.Gamemodes;
-using SS3D.Systems.Roles;
 using SS3D.Systems.ScreenEffects;
 using SS3D.Systems.Rounds.Messages;
 
@@ -106,49 +103,10 @@ namespace SS3D.Systems.Rounds
             string mode = hasGamemodes ? gamemodes.CurrentGamemodeName : "";
             // Objectives resolve here, at the trigger instant, like everything else on the outcome.
             IEnumerable<RoundOutcomeObjective> objectives = hasGamemodes ? gamemodes.ResolveObjectives(request) : null;
-            RoundOutcome outcome = RoundOutcomeBuilder.Build(request, _roundId.Value, Settings.Mode, ModeDisplayName(mode),
-                _stationName.Value, RoundSeconds, CollectRoster(), "Operatives", objectives);
-            outcome.ServerRestarts = RestartsAfterThisRound;
+            RoundOutcome outcome = RoundOutcomeBuilder.Build(request, _roundId.Value, Settings.Mode, RoundRecord.ModeDisplayName(mode),
+                _stationName.Value, RoundSeconds, RoundRecord.CollectRoster(), "Operatives", objectives);
+            outcome.ServerRestarts = Lifetime.RestartsAfterThisRound;
             return outcome;
-        }
-
-        /// <summary>The gamemode asset name, as players know the mode.</summary>
-        private static string ModeDisplayName(string gamemodeName) =>
-            gamemodeName switch
-            {
-                null or "" or "unknown" => "",
-                "Extended" => "Extended",
-                _ when gamemodeName.IndexOf("nuke", StringComparison.OrdinalIgnoreCase) >= 0 => "Nuclear Emergency",
-                _ => gamemodeName,
-            };
-
-        /// <summary>Everyone who took a body, as their current body stands: a ghost counts as dead; observers are left out.</summary>
-        [Server]
-        private List<RoundOutcomePlayer> CollectRoster()
-        {
-            List<RoundOutcomePlayer> roster = new();
-            if (!SubSystems.TryGet(out EntitySubSystem entities))
-                return roster;
-
-            SubSystems.TryGet(out RoleSubSystem roles);
-            foreach (Entity entity in entities.SpawnedPlayers)
-            {
-                Player player = entity != null && entity.Mind != null ? entity.Mind.player.Value : null;
-                // Observers never took a body; the summary shows them as not having played.
-                if (player == null || entities.IsObserver(player))
-                    continue;
-
-                roster.Add(new RoundOutcomePlayer
-                {
-                    Ckey = player.Ckey,
-                    Name = entity.Mind.DisplayName,
-                    Job = roles != null && roles.TryGetRole(player, out RoleData role) ? role.Name : "",
-                    Alive = entity.GetComponent<HumanoidGhostController>() == null,
-                    Antagonist = roles != null && roles.IsOperative(player),
-                });
-            }
-
-            return roster;
         }
 
         [Server]

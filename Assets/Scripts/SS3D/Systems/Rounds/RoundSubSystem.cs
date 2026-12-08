@@ -26,19 +26,24 @@ namespace SS3D.Systems.Rounds
         /// <summary>Counts round starts in this server process; 0 before the first. Replicated to clients.</summary>
         public int RoundId => _roundId.Value;
 
+        private ServerLifetime _serverLifetime;
+
+        /// <summary>Server: the process lifetime around rounds (heartbeat, perf lines, round limit); created on first use.</summary>
+        private ServerLifetime Lifetime => _serverLifetime ??= new ServerLifetime(this);
+
         public override void OnStartServer()
         {
             base.OnStartServer();
             SubscribeToSettings();
             StartAutoStartLoop();
-            StartServerLifetime();
+            Lifetime.Start();
         }
 
         public override void OnStopServer()
         {
             UnsubscribeFromSettings();
             StopAutoStartLoop();
-            StopServerLifetime();
+            _serverLifetime?.Stop();
             base.OnStopServer();
         }
 
@@ -231,7 +236,7 @@ namespace SS3D.Systems.Rounds
                 "Welcome to the station crew, enjoy your stay.",
                 CommsAudioTrackIds.StationWelcome);
             if (SubSystems.TryGet(out CommsSubSystem comms)) comms.PostOocSystem(OocChannel.Ooc, "The round has started.");
-            AnnounceRestartIfLastRound();
+            Lifetime.AnnounceRestartIfLastRound();
 
             while (IsOngoing)
             {
@@ -268,7 +273,7 @@ namespace SS3D.Systems.Rounds
             if (SubSystems.TryGet(out CommsSubSystem comms))
                 comms.PostOocSystem(OocChannel.Ooc, $"The round has ended. {RoundOutcomeText.Title(outcome.Winner)}: {outcome.Reason}");
             if (outcome.ServerRestarts)
-                AnnounceRestartIfLastRound();
+                Lifetime.AnnounceRestartIfLastRound();
 
             AppendRoundHistory(outcome);
             PublishOutcome(outcome);
@@ -276,30 +281,8 @@ namespace SS3D.Systems.Rounds
         }
 
         [Server]
-        private void AppendRoundHistory(RoundOutcome outcome)
-        {
-            if (!SubSystems.TryGet(out PersistenceSubSystem persistenceSubSystem))
-            {
-                return;
-            }
-
-            string mapId = SubSystems.TryGet(out Tile.TileSubSystem tileSubSystem) && tileSubSystem.CurrentMap != null
-                ? tileSubSystem.CurrentMap.gameObject.name
-                : string.Empty;
-
-            persistenceSubSystem.AppendRoundHistory(new RoundHistoryEntry
-            {
-                timestamp = DateTime.UtcNow.ToString("o"),
-                gamemode = outcome.Mode,
-                mapId = mapId,
-                playerCount = ServerManager?.Clients.Count ?? 0,
-                durationSeconds = outcome.DurationSeconds,
-                fallbackMap = _roundFellBackToExtended,
-                trigger = outcome.Trigger.ToString(),
-                winner = outcome.Winner.ToString(),
-                operativeCkeys = outcome.Players.Where(p => p.Antagonist).Select(p => p.Ckey).ToArray(),
-            });
-        }
+        private void AppendRoundHistory(RoundOutcome outcome) =>
+            RoundRecord.AppendHistory(outcome, _roundFellBackToExtended, ServerManager?.Clients.Count ?? 0);
 
         [Server]
         protected override async UniTask StopRound(CancellationToken cancellationToken)
@@ -315,7 +298,7 @@ namespace SS3D.Systems.Rounds
 
             await UniTask.Delay(System.TimeSpan.FromMilliseconds(500), cancellationToken: cancellationToken);
             RoundObservability.AppendResetHealth(this, _roundId.Value, ServerManager);
-            ExitIfRoundLimitReached();
+            Lifetime.ExitIfRoundLimitReached();
         }
 
         /// <summary>

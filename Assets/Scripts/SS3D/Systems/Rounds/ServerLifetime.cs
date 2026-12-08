@@ -3,7 +3,6 @@ using System.Globalization;
 using System.IO;
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using FishNet.Object;
 using SS3D.Core;
 using SS3D.Logging;
 using SS3D.Systems.Comms;
@@ -12,30 +11,39 @@ using UnityEngine;
 
 namespace SS3D.Systems.Rounds
 {
-    public sealed partial class RoundSubSystem
+    /// <summary>
+    /// The server process's lifetime around rounds: the command-line options (<see cref="ServerLifetimeOptions"/>), the
+    /// heartbeat file, <see cref="ServerPerf"/>, the last-round restart notice and the exit once the round limit is
+    /// reached. <see cref="RoundSubSystem"/> owns one and delegates to it; server only.
+    /// </summary>
+    internal sealed class ServerLifetime
     {
+        private readonly RoundSubSystem _round;
         private ServerLifetimeOptions _lifetime;
         private CancellationTokenSource _heartbeatCts;
         private ServerPerf _serverPerf;
 
-        [Server]
-        private void StartServerLifetime()
+        public ServerLifetime(RoundSubSystem round) => _round = round;
+
+        /// <summary>Server: the current round is the last before <see cref="ExitIfRoundLimitReached"/> quits.</summary>
+        public bool RestartsAfterThisRound => _lifetime.ShouldExit(_round.RoundId);
+
+        public void Start()
         {
             _lifetime = ServerLifetimeOptions.Parse(Environment.GetCommandLineArgs());
-            (_serverPerf ??= new ServerPerf(this)).Start();
+            (_serverPerf ??= new ServerPerf(_round)).Start();
             if (_lifetime.ExitAfterRounds > 0)
-                Log.Information(this, "Server exits after {rounds} rounds", Logs.ServerOnly, _lifetime.ExitAfterRounds);
+                Log.Information(_round, "Server exits after {rounds} rounds", Logs.ServerOnly, _lifetime.ExitAfterRounds);
 
             if (string.IsNullOrEmpty(_lifetime.HeartbeatPath))
                 return;
 
             _heartbeatCts = new CancellationTokenSource();
             HeartbeatLoop(_lifetime.HeartbeatPath, _heartbeatCts.Token).Forget();
-            Log.Information(this, "Writing heartbeat to {path}", Logs.ServerOnly, _lifetime.HeartbeatPath);
+            Log.Information(_round, "Writing heartbeat to {path}", Logs.ServerOnly, _lifetime.HeartbeatPath);
         }
 
-        [Server]
-        private void StopServerLifetime()
+        public void Stop()
         {
             _serverPerf?.Stop();
             _heartbeatCts?.Cancel();
@@ -66,31 +74,26 @@ namespace SS3D.Systems.Rounds
             }
         }
 
-        /// <summary>Server: the current round is the last before <see cref="ExitIfRoundLimitReached"/> quits.</summary>
-        private bool RestartsAfterThisRound => _lifetime.ShouldExit(_roundId.Value);
-
         /// <summary>Warns OOC chat that this round is the last before the restart; no-op on other rounds.</summary>
-        [Server]
-        private void AnnounceRestartIfLastRound()
+        public void AnnounceRestartIfLastRound()
         {
             if (!RestartsAfterThisRound || !SubSystems.TryGet(out CommsSubSystem comms))
                 return;
 
-            Log.Information(this, ServerLifetimeOptions.RestartNotice, Logs.ServerOnly);
+            Log.Information(_round, ServerLifetimeOptions.RestartNotice, Logs.ServerOnly);
             comms.PostOocSystem(OocChannel.Ooc, ServerLifetimeOptions.RestartNotice);
         }
 
         /// <summary>After a reset: quits once the configured number of rounds has run.</summary>
-        [Server]
-        private void ExitIfRoundLimitReached()
+        public void ExitIfRoundLimitReached()
         {
-            if (!_lifetime.ShouldExit(_roundId.Value))
+            if (!_lifetime.ShouldExit(_round.RoundId))
                 return;
 
-            Log.Information(this, "Round limit {rounds} reached; exiting for a fresh process", Logs.ServerOnly, _lifetime.ExitAfterRounds);
-            StopServerLifetime();
+            Log.Information(_round, "Round limit {rounds} reached; exiting for a fresh process", Logs.ServerOnly, _lifetime.ExitAfterRounds);
+            Stop();
 #if !UNITY_EDITOR
-            ConnectionNotices.DisconnectAll(NetworkManager, DisconnectCode.ServerRestarting);
+            ConnectionNotices.DisconnectAll(_round.NetworkManager, DisconnectCode.ServerRestarting);
             QuitOnceClientsAreTold().Forget();
 #endif
         }
