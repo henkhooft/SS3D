@@ -119,7 +119,7 @@ original) and tells admins in Admin chat. Unloading resets the editor's history 
   (`StationWelcome` follow-up clip)
 - `Assets/Scripts/SS3D/Systems/Rounds/RoundSubSystemBase.cs` — state machine base with generation-tracked CTS; `RoundRequestRules.cs` is the pure start/stop gate (ignore, cancel countdown, run)
 - `Assets/Scripts/SS3D/Systems/Rounds/ServerStatusPublisher.cs` — answers the main menu's status query; lives here but is mapped in [networking-session](networking-session.md)
-- `Assets/Scripts/SS3D/Systems/Rounds/RoundEnd.cs` — `RequestRoundEnd`, outcome build, buffered outcome RPC, summary beat and admin hold
+- `Assets/Scripts/SS3D/Systems/Rounds/RoundEnd.cs` — `RequestRoundEnd`, outcome build, buffered outcome RPC, summary beat and admin hold; `RoundRecord.cs` collects the roster and appends round history
 - `Assets/Scripts/SS3D/Systems/Rounds/Outcome/` — `RoundOutcome`/`RoundEndRequest` (record + triggers), `RoundEndBeat` + `RoundOutcomeBuilder`, `RoundSummaryModel` (viewer-relative fate/rows); pure, EditMode-tested
 - `Assets/Scripts/SS3D/UI/Lobby/RoundEnd/` — `RoundEndUiSubSystem` (client host, Tab), `RoundEndOverlay` (panel + banner), `RoundSummaryView` (shared ledger builder), `LobbyLastRoundView` (Last Round tab); styles `Content/Systems/UI/RoundEnd/RoundEnd.uss` via `RoundEndAssetCatalog` (umbrella rebuild)
 - `Assets/Scripts/SS3D/Systems/Rounds/ReadyPlayersSubSystem.cs` — player ready tracking; spawns on `Ongoing`

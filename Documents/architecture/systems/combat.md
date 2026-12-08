@@ -64,7 +64,7 @@ stamina drain), projectile travel, thrown-item damage.
 - `Assets/Scripts/SS3D/Systems/Combat/CombatDummyBootstrap.cs` + `spawndummy` — freezes controls; equips `JumpsuitSecurity` for armor tests
 - `Assets/Scripts/SS3D/Systems/Combat/ArmorProfile.cs` / `ArmorSimulation.cs` / `ArmorItemExtension.cs` — per-zone absorption data, math, per-item integrity
 - `Assets/Scripts/SS3D/Systems/Combat/Editor/ArmorPrefabSetup.cs` — armor statics (interim: `JumpsuitSecurity.prefab`; world form via inventory clothing presentation on Grey base)
-- `Assets/Scripts/SS3D/Systems/Health/HumanHealthController.cs` — `ApplyArmorAbsorption` (armor hook inside `ApplyDamage`)
+- `Assets/Scripts/SS3D/Systems/Health/HealthHitResponse.cs` — `ApplyArmorAbsorption` (armor hook `HumanHealthController.ApplyDamage` calls), stun blocking, hit reactions
 
 ## Extension points
 

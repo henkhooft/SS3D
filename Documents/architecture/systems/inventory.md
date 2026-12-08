@@ -58,7 +58,7 @@ Items, containers, hands, identification cards (`IDCard`, `PDA`), on-demand stor
 ## Start here
 
 - `Assets/Scripts/SS3D/Systems/Inventory/Items/ItemSubSystem.cs` — item subsystem entry point
-- `Assets/Scripts/SS3D/Systems/Inventory/Items/Item.cs` — serialized Rest and Icon poses (`WorldRestRotation`, `IconRotation`, `RestsUpright`); `GenerateIcon` renders `IconRotation` under a fixed camera (`RuntimePreviewGenerator.CameraRotation`)
+- `Assets/Scripts/SS3D/Systems/Inventory/Items/Item.cs` — serialized Rest and Icon poses (`WorldRestRotation`, `IconRotation`, `RestsUpright`); `GenerateIcon` (body in `ItemIconProvider.cs`, which also caches the slot sprite) renders `IconRotation` under a fixed camera (`RuntimePreviewGenerator.CameraRotation`)
 - `Assets/Scripts/SS3D/Systems/Inventory/Items/ItemPlacement.cs` — `WorldRotation(item, yaw)` is the only floor-rotation helper (spawn, drop, place, throw, outlets, map editor, holograms); `YawAtRest` inverts it
 - `Assets/Scripts/SS3D/Systems/Inventory/Containers/ContainerItemDisplay.cs` — held-item grip: `PlaceAtDisplay` snaps the grip point onto the display, constant hand-local (`HeldItemPlacementTests` checks every item, both hands). A display that isn't a hand sets `ItemPoint`: the torso's ID slot hangs PDAs and ID cards by their `WornPoint` child (`PlaceAtPoint`), so they sit on the chest as before the hold guide while their hand grips stay Eiko's
 - `Assets/Scripts/SS3D/Systems/Inventory/Containers/Editor/HumanReferencePose.cs` — poses Human in the Animator's idle state for the item pose previews
@@ -90,7 +90,7 @@ Items, containers, hands, identification cards (`IDCard`, `PDA`), on-demand stor
 - `Assets/Scripts/SS3D/UI/MainHud/Components/ZoneReticleMode.cs` — intent + held item → reticle visible / label shown (Harm: no label; Help + treatment: label)
 - `Assets/Scripts/SS3D/UI/MainHud/Components/ZoneTargetReticle.cs` — dumb `Apply(frame)` painter (styles in `MainHud.uss`)
 - `Assets/Scripts/SS3D/UI/MainHud/Components/IntentModule.cs` — Help/Harm segmented toggle
-- `Assets/Scripts/SS3D/UI/StoragePanel/StoragePanelHost.cs` — multi-panel manager, HUD drop targets, drag-drop, open-button toggle (`ToggleNear`, `PanelsChanged`)
+- `Assets/Scripts/SS3D/UI/StoragePanel/StoragePanelHost.cs` — multi-panel manager, HUD drop targets, drag-drop (`StoragePanelDragDrop.cs`), open-button toggle (`ToggleNear`, `PanelsChanged`)
 - `Assets/Scripts/SS3D/UI/MachineInterface/Components/InventorySlot.cs` — shared well: open button (`OpenRequested`) and right-press (`ContextRequested`) for every host
 - `Assets/Scripts/SS3D/UI/MainHud/Components/EquipmentGrid.cs` — collapsible equipment doll (paperdoll layout)
 - `Assets/Content/Systems/UI/StoragePanel/Resources/StoragePanelAssetCatalog.asset` — committed UITK refs

@@ -168,7 +168,8 @@ checks. Sizes on 2026-12-04 (partial files summed by hand; G3 counted some lower
 | `AreaSubSystem` | 1,444 (1,439) | lighting; client sync |
 | `TileMap` | 1,337 (1,219) | upward calls (P5.8) |
 | `AttachedContainer` | 1,073 (931) | holder and visibility (§1.21) |
-| `MainMenuSubSystem` | 1,066 (1,014) | `MainMenuConnectionFlow` (no UI); `MainMenuAmbience` landed |
+
+**2026-12-08 paydown:** eight types moved under the cap by pulling cohesive clusters into their own top-level types (partial files don't count): `HumanHealthController` 1,221 → 781, `MainMenuSubSystem` 1,066 → 793 (`MainMenuConnectionFlow` landed), `StoragePanelHost` 1,048 → 736, `EntitySubSystem` 1,046 → 803, `RoundSubSystem` 990 → 778, `AtmosSimulation` 975 → 791, `Item` 975 → 808, `CommsSubSystem` 942 → 700. A type over the cap can never grow, so getting one under is what gives features room again.
 
 **MainHud reads, never writes, weapons** (fixed in tech-debt P2.1): the reticle reads `ICombatReadout`, whose
 members are pure; recoil is a function of time (`RangedWeaponItemExtension.RecoilAt`), and the weapon's own

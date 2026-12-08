@@ -41,7 +41,7 @@ This diverges from [main-menu.md](../../design/main-menu.md), on the owner's req
 
 ## Start here
 
-- `Assets/Scripts/SS3D/Launcher/MainMenuSubSystem.cs` — controller: show on Launcher, hide on Game, join/host/cancel, status refresh, update check
+- `Assets/Scripts/SS3D/Launcher/MainMenuSubSystem.cs` — controller: show on Launcher, hide on Game, join/host/cancel, status refresh, update check; `MainMenuConnectionFlow.cs` runs the join/host operation and its FishNet events (no UI), `MainMenuUpdateFlow.cs` the self-update check and handoff
 - `Assets/Scripts/SS3D/Launcher/MainMenuState.cs` — `MainMenuJoinAttempt` (one join, kept for Retry), `MainMenuState` / `RecentServer` (newest five) and `MainMenuStore` (`persistentDataPath/Settings/main-menu.json`; tokens in plain text)
 - `Assets/Scripts/SS3D/Launcher/MainMenuAddress.cs`, `MainMenuServers.cs` — address parsing; status → row (`Classify` by protocol and capacity)
 - `Assets/Scripts/SS3D/Launcher/ReleaseCheck.cs` — newest stable `vX.Y.Z` with this platform's zip; `IsNewer` (dev builds of the same version are older; `0.0.0-*` never updates)

@@ -24,7 +24,7 @@ Phase 0d strips legacy health components from `Human.prefab` and rewires a thinn
 ## Start here
 
 - `Assets/Scripts/SS3D/Systems/Examine/CharacterExamineHealthBuilder.cs` — Tier 0/1 examine lines (reads `Snapshot` + `DebugDetail`; owned by examine UI, not a Human prefab component)
-- `Assets/Scripts/SS3D/Systems/Health/HumanHealthController.cs` — server tick (every body on the shared 1 Hz `health` channel of `SimulationClock`; map loads don't pause it), damage/treatment, organ registration, snapshot SyncVar + `SnapshotChanged`
+- `Assets/Scripts/SS3D/Systems/Health/HumanHealthController.cs` — server tick (every body on the shared 1 Hz `health` channel of `SimulationClock`; map loads don't pause it), damage/treatment, organ registration, snapshot SyncVar + `SnapshotChanged`. It delegates to `HealthEnvironmentCoupling.cs` (turf sampling, worn seal, internals, exposure, breath exchange: `TickHealthFromEnvironment`, `SampleEnvironmentAtBody`, `ApplyBreathExchange`), `HealthHitResponse.cs` (hit origin, armor, stun blocking, stagger/flinch/trip) and `HealthLocalFeedback.cs` (owner screen effects, `_drivingLocalPresentation`, hit flash)
 - `Assets/Scripts/SS3D/Systems/Health/BodyPresentationIntent.cs` — snapshot → `BodyPresentationState` (Collapsed / Locomotion / Dead mapping)
 - `Assets/Scripts/SS3D/Systems/Health/HealthScreenEffectMapper.cs` — local-owner snapshot → `ScreenEffectsSubSystem` intensities
 - `Assets/Scripts/SS3D/Systems/Health/HealthAlertStackMapper.cs` — snapshot → health alert signals (no MainHud types); Main HUD merges with atmos
