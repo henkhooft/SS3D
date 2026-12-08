@@ -2,9 +2,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using Coimbra;
-using FishNet;
-using FishNet.Managing;
-using FishNet.Transporting;
 using SS3D.Application;
 using SS3D.Core;
 using SS3D.Core.Behaviours;
@@ -51,8 +48,6 @@ namespace SS3D.Launcher
         /// <summary>How long the held hosting dialog shows each of its last steps, in real seconds.</summary>
         private const float HostingStepSeconds = 0.35f;
 
-        private enum Operation { None = 0, Joining = 1, Hosting = 2, Updating = 3 }
-
         private readonly MainMenuPresentation _model = new();
         private readonly Dictionary<string, ServerStatusResult> _results = new();
         private readonly HashSet<string> _expanded = new();
@@ -66,8 +61,6 @@ namespace SS3D.Launcher
         private string _address = "";
         private string _addressError = "";
         private string _localError = "";
-        private string _latestTag;
-        private bool _updateCheckStarted;
         private DateTime? _checkedAt;
         private bool _presentPending;
 
@@ -80,15 +73,13 @@ namespace SS3D.Launcher
         private MainMenuAmbience _ambience;
         private AudioListener _listener;
         private float _nextListenerCheck;
-#if UNITY_EDITOR
-        private (NetworkType Type, string Ckey, string Address, ushort Port)? _editorNetworkSettings;
-#endif
 
-        private Operation _operation;
-        private ushort _operationPort;
-        private MainMenuJoinAttempt _join;
+        /// <summary>Join, local host and update operations: settings, session start, steps and failures. Created in OnAwake.</summary>
+        private MainMenuConnectionFlow _connection;
+
+        /// <summary>The release check and Update and restart. Created in OnAwake.</summary>
+        private MainMenuUpdateFlow _update;
         private bool _lostPending;
-        private bool _subscribed;
 
         public bool IsVisible => _view != null;
 
@@ -97,6 +88,8 @@ namespace SS3D.Launcher
         protected override void OnAwake()
         {
             base.OnAwake();
+            _connection = new MainMenuConnectionFlow(this, _model, Present, HandleOperationFailed);
+            _update = new MainMenuUpdateFlow(this, _model, RequestPresent);
             if (UnityEngine.Application.isBatchMode || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
             {
                 return;
@@ -115,14 +108,7 @@ namespace SS3D.Launcher
             Hide();
 #if UNITY_EDITOR
             // NetworkSettings is an asset: Play Mode writes would otherwise outlive the session.
-            if (_editorNetworkSettings is { } saved)
-            {
-                NetworkSettings settings = ScriptableSettings.GetOrFind<NetworkSettings>();
-                settings.NetworkType = saved.Type;
-                settings.Ckey = saved.Ckey;
-                settings.ServerAddress = saved.Address;
-                settings.ServerPort = saved.Port;
-            }
+            _connection?.RestoreEditorSettings();
 #endif
             base.OnDestroyed();
         }
@@ -135,15 +121,15 @@ namespace SS3D.Launcher
             }
             else if (scene.name == Scenes.Game && IsVisible && !_model.OperationFailed)
             {
-                if (_operation == Operation.Joining)
+                if (_connection.Operation == MainMenuOperation.Joining)
                 {
                     // Not joined yet: the login can still be refused. Game brings its own listener.
                     RemoveListener();
-                    SetStep(LoggingInStep);
+                    _connection.SetStep(LoggingInStep);
                     return;
                 }
 
-                bool hosting = _operation == Operation.Hosting;
+                bool hosting = _connection.Operation == MainMenuOperation.Hosting;
                 CompleteOperation();
                 if (hosting)
                 {
@@ -189,7 +175,7 @@ namespace SS3D.Launcher
 
         private void HandleLoginAccepted()
         {
-            if (_operation == Operation.Joining)
+            if (_connection.Operation == MainMenuOperation.Joining)
             {
                 CompleteOperation();
                 Hide(true);
@@ -294,7 +280,7 @@ namespace SS3D.Launcher
             _query ??= new ServerStatusQuery();
             _query.Completed += HandleStatus;
             RefreshStatuses();
-            StartUpdateCheck();
+            _update.StartUpdateCheck();
             if (_lostPending)
             {
                 ShowConnectionLost();
@@ -311,7 +297,7 @@ namespace SS3D.Launcher
         /// </summary>
         private void Hide(bool toSession)
         {
-            Unsubscribe();
+            _connection?.Unsubscribe();
             if (_music != null)
             {
                 _music.TrackChanged -= RequestPresent;
@@ -348,7 +334,7 @@ namespace SS3D.Launcher
                 return;
             }
 
-            if (_operation != Operation.None && command != MainMenuCommand.Cancel)
+            if (_connection.Operation != MainMenuOperation.None && command != MainMenuCommand.Cancel)
             {
                 return;
             }
@@ -386,12 +372,12 @@ namespace SS3D.Launcher
                 case MainMenuCommand.Retry:
                     if (_model.OperationFailed)
                     {
-                        StartJoin(_join.Host, _join.Port, _join.Token, _join.Name);
+                        StartJoin(_connection.Join.Host, _connection.Join.Port, _connection.Join.Token, _connection.Join.Name);
                     }
 
                     break;
                 case MainMenuCommand.Quit:
-                    Quit();
+                    MainMenuUpdateFlow.Quit();
                     return;
                 case MainMenuCommand.Refresh:
                     RefreshStatuses();
@@ -407,10 +393,10 @@ namespace SS3D.Launcher
                     break;
                 case MainMenuCommand.Update:
                 case MainMenuCommand.ServerUpdate:
-                    StartUpdate();
+                    _update.StartUpdate(_connection);
                     break;
                 case MainMenuCommand.Cancel:
-                    CancelOperation();
+                    _connection.Cancel();
                     break;
                 case MainMenuCommand.ServerJoin:
                     if (_state.Find(id) is { } server)
@@ -486,7 +472,7 @@ namespace SS3D.Launcher
 
                     break;
                 case MainMenuField.OperationToken:
-                    if (_join != null && _join.SetToken(_state, value))
+                    if (_connection.Join != null && _connection.Join.SetToken(_state, value))
                     {
                         Save();
                     }
@@ -518,33 +504,18 @@ namespace SS3D.Launcher
 
         private void StartJoin(string host, ushort port, string token, string displayName)
         {
-            if (string.IsNullOrWhiteSpace(_state.PlayerName) || !TryGetSession(out NetworkSessionSubSystem session))
+            if (string.IsNullOrWhiteSpace(_state.PlayerName) || !_connection.TryGetSession(out NetworkSessionSubSystem session))
             {
                 return;
             }
 
-            NetworkSettings settings = EditableNetworkSettings();
-            settings.NetworkType = NetworkType.Client;
-            settings.Ckey = _state.PlayerName.Trim();
-            settings.ServerAddress = host;
-            settings.ServerPort = port;
-            LocalPlayer.UpdateAccessToken(string.IsNullOrEmpty(token) ? null : token);
-
-            _operation = Operation.Joining;
-            _join = new MainMenuJoinAttempt(host, port, displayName, token);
             _addressError = "";
-            ClearFailure();
-            _model.Screen = MainMenuScreen.Connecting;
-            _model.OperationName = displayName;
-            _model.OperationAddress = MainMenuAddress.Format(host, port);
-            _model.OperationStep = 0;
-            Log.Information(this, "Main menu joining {address} as {ckey}", Logs.Important, _model.OperationAddress, settings.Ckey);
-            BeginSession(session);
+            _connection.StartJoin(session, _state.PlayerName.Trim(), host, port, token, displayName);
         }
 
         private void StartHost()
         {
-            if (string.IsNullOrWhiteSpace(_state.PlayerName) || !TryGetSession(out NetworkSessionSubSystem session))
+            if (string.IsNullOrWhiteSpace(_state.PlayerName) || !_connection.TryGetSession(out NetworkSessionSubSystem session))
             {
                 return;
             }
@@ -556,133 +527,14 @@ namespace SS3D.Launcher
                 return;
             }
 
-            NetworkSettings settings = EditableNetworkSettings();
-            settings.NetworkType = NetworkType.Host;
-            settings.Ckey = _state.PlayerName.Trim();
-            settings.ServerAddress = "127.0.0.1";
-            settings.ServerPort = port;
-            LocalPlayer.UpdateAccessToken(null);
-
-            _operation = Operation.Hosting;
-            _operationPort = port;
             _localError = "";
-            ClearFailure();
-            _model.Screen = MainMenuScreen.Hosting;
-            _model.OperationName = "Local session";
-            _model.OperationAddress = $"Port {port}";
-            _model.OperationStep = 0;
-            Log.Information(this, "Main menu hosting on port {port} as {ckey}", Logs.Important, port, settings.Ckey);
-            BeginSession(session);
+            _connection.StartHost(session, _state.PlayerName.Trim(), port);
         }
 
-        private void BeginSession(NetworkSessionSubSystem session)
+        /// <summary>The flow stopped a failed join or local host: a host's reason shows under Play locally, a join's holds the dialog.</summary>
+        private void HandleOperationFailed(MainMenuOperation operation, string reason)
         {
-            Subscribe();
-            ClientConnectionRecovery.EnsureOn(InstanceFinder.NetworkManager);
-            ClientConnectionRecovery.Instance.ArmEmptyOfflineScene();
-            session.StartNetworkSession();
-            ClientConnectionRecovery recovery = ClientConnectionRecovery.Instance;
-            if (_operation != Operation.None && recovery != null && recovery.State != SessionState.Connecting)
-            {
-                // StartNetworkSession refused (a previous session still settling) or StartConnection failed.
-                Fail(recovery.State == SessionState.WaitingForServer
-                    ? "Couldn't start the connection."
-                    : "The previous connection is still closing. Try again in a moment.");
-            }
-        }
-
-        private NetworkSettings EditableNetworkSettings()
-        {
-            NetworkSettings settings = ScriptableSettings.GetOrFind<NetworkSettings>();
-#if UNITY_EDITOR
-            _editorNetworkSettings ??= (settings.NetworkType, settings.Ckey, settings.ServerAddress, settings.ServerPort);
-#endif
-            return settings;
-        }
-
-        private bool TryGetSession(out NetworkSessionSubSystem session)
-        {
-            session = null;
-            if (InstanceFinder.NetworkManager == null || !SubSystems.TryGet(out session))
-            {
-                Log.Error(this, "Main menu cannot start a session: no NetworkManager or NetworkSessionSubSystem", Logs.Important);
-                return false;
-            }
-
-            return true;
-        }
-
-        private void HandleClientState(ClientConnectionStateArgs args)
-        {
-            if (_operation is not (Operation.Joining or Operation.Hosting))
-            {
-                return;
-            }
-
-            if (args.ConnectionState == LocalConnectionState.Started && _operation == Operation.Joining)
-            {
-                SetStep(1);
-            }
-            else if (args.ConnectionState == LocalConnectionState.Stopped)
-            {
-                Fail(_operation == Operation.Hosting
-                    ? $"Couldn't start a local session on port {_operationPort}."
-                    : JoinFailureReason());
-            }
-        }
-
-        private string JoinFailureReason()
-        {
-            if (ConnectionNotices.HasReason)
-            {
-                return ConnectionNotices.LastReason;
-            }
-
-            // Past the first step the transport had connected, so the server was there.
-            return _model.OperationStep == 0
-                ? "Couldn't reach the server. Check the address and that it is running."
-                : ConnectionNotices.Lost;
-        }
-
-        private void HandleServerState(ServerConnectionStateArgs args)
-        {
-            if (_operation != Operation.Hosting)
-            {
-                return;
-            }
-
-            if (args.ConnectionState == LocalConnectionState.Started)
-            {
-                SetStep(1);
-            }
-            else if (args.ConnectionState == LocalConnectionState.Stopped)
-            {
-                Fail($"Couldn't start a local session on port {_operationPort}. Another program may be using it.");
-            }
-        }
-
-        private void HandleAuthenticated()
-        {
-            if (_operation == Operation.Joining)
-            {
-                SetStep(2);
-            }
-        }
-
-        private void SetStep(int step)
-        {
-            _model.OperationStep = Math.Max(_model.OperationStep, step);
-            Present();
-        }
-
-        private void Fail(string reason)
-        {
-            Operation operation = _operation;
-            Unsubscribe();
-            _operation = Operation.None;
-            StopConnections(operation == Operation.Hosting);
-            Log.Information(this, "Main menu {operation} failed: {reason}", Logs.Important, operation, reason);
-            if (operation == Operation.Hosting)
+            if (operation == MainMenuOperation.Hosting)
             {
                 _localError = reason;
                 _model.Screen = MainMenuScreen.Menu;
@@ -702,8 +554,8 @@ namespace SS3D.Launcher
             _model.OperationFailed = true;
             _model.OperationReason = reason;
             _model.OperationNeedsToken = ConnectionNotices.LastCode == DisconnectCode.AdminToken;
-            _model.OperationToken = _join.Token;
-            if (_join.RecordRefusal(_state, reason, DateTime.Now.ToString("HH:mm")))
+            _model.OperationToken = _connection.Join.Token;
+            if (_connection.Join.RecordRefusal(_state, reason, DateTime.Now.ToString("HH:mm")))
             {
                 Save();
             }
@@ -715,9 +567,9 @@ namespace SS3D.Launcher
             NetworkSettings settings = ScriptableSettings.GetOrFind<NetworkSettings>();
             string address = MainMenuAddress.Format(settings.ServerAddress, settings.ServerPort);
             RecentServer known = _state.Find($"{settings.ServerAddress}:{settings.ServerPort}");
-            _join = new MainMenuJoinAttempt(settings.ServerAddress, settings.ServerPort,
+            _connection.Join = new MainMenuJoinAttempt(settings.ServerAddress, settings.ServerPort,
                 known != null ? DisplayName(known) : address, known?.AdminToken ?? LocalPlayer.AccessToken);
-            _model.OperationName = _join.Name;
+            _model.OperationName = _connection.Join.Name;
             _model.OperationAddress = address;
             _model.OperationLost = true;
             ShowFailure(ConnectionNotices.LastReason);
@@ -726,123 +578,27 @@ namespace SS3D.Launcher
         private void BackToServers()
         {
             // A first-time address has no row to carry the reason.
-            if (_state.Find(_join.Id) == null)
+            if (_state.Find(_connection.Join.Id) == null)
             {
                 _addressError = _model.OperationReason;
             }
 
-            ClearFailure();
+            _connection.ClearFailure();
             _model.Screen = MainMenuScreen.Servers;
             RefreshStatuses();
-        }
-
-        private void ClearFailure()
-        {
-            _model.OperationFailed = false;
-            _model.OperationLost = false;
-            _model.OperationNeedsToken = false;
-            _model.OperationReason = "";
-        }
-
-        private void CancelOperation()
-        {
-            Operation operation = _operation;
-            if (operation is not (Operation.Joining or Operation.Hosting))
-            {
-                return;
-            }
-
-            Unsubscribe();
-            _operation = Operation.None;
-            StopConnections(operation == Operation.Hosting);
-            _model.Screen = operation == Operation.Joining ? MainMenuScreen.Servers : MainMenuScreen.Menu;
-        }
-
-        private static void StopConnections(bool server)
-        {
-            NetworkManager networkManager = InstanceFinder.NetworkManager;
-            if (networkManager == null)
-            {
-                return;
-            }
-
-            ConnectionNotices.MarkLeavingByChoice();
-            networkManager.ClientManager.StopConnection();
-            if (server)
-            {
-                networkManager.ServerManager.StopConnection(true);
-            }
         }
 
         /// <summary>The join worked (login accepted, or a local session's Game loaded): remember the server, newest first.</summary>
         private void CompleteOperation()
         {
-            if (_operation == Operation.Joining)
+            if (_connection.Operation == MainMenuOperation.Joining)
             {
-                string reported = _results.TryGetValue(_join.Id, out ServerStatusResult result) && result.Reachable ? result.Status.Name : "";
-                _join.Complete(_state, reported);
+                string reported = _results.TryGetValue(_connection.Join.Id, out ServerStatusResult result) && result.Reachable ? result.Status.Name : "";
+                _connection.Join.Complete(_state, reported);
                 Save();
             }
 
-            Unsubscribe();
-            _operation = Operation.None;
-        }
-
-        private void StartUpdate()
-        {
-            if (_latestTag == null || !UpdaterLauncher.CanSelfUpdate)
-            {
-                UnityEngine.Application.OpenURL(ReleaseCheck.ReleasesPage);
-                return;
-            }
-
-            if (!UpdaterLauncher.TryStart(out string error))
-            {
-                _model.UpdateMessage = error;
-                return;
-            }
-
-            _operation = Operation.Updating;
-            _model.Screen = MainMenuScreen.Updating;
-            _model.OperationName = $"SS3D {_latestTag}";
-            _model.OperationAddress = "The game restarts when the update is done.";
-            _model.OperationStep = 0;
-            StartCoroutine(QuitForUpdate());
-        }
-
-        private static IEnumerator QuitForUpdate()
-        {
-            // Let the dialog draw; the updater waits for this process to exit.
-            yield return new WaitForSecondsRealtime(1.5f);
-            Quit();
-        }
-
-        private static void Quit()
-        {
-            UnityEngine.Application.Quit();
-#if UNITY_EDITOR
-            UnityEditor.EditorApplication.isPlaying = false;
-#endif
-        }
-
-        private void StartUpdateCheck()
-        {
-            if (_updateCheckStarted || UnityEngine.Application.isEditor)
-            {
-                return;
-            }
-
-            _updateCheckStarted = true;
-            StartCoroutine(ReleaseCheck.Run(UnityEngine.Application.version, tag =>
-            {
-                _latestTag = tag;
-                if (tag != null)
-                {
-                    Log.Information(this, "Newer stable release available: {tag}", Logs.Important, tag);
-                }
-
-                RequestPresent();
-            }));
+            _connection.Complete();
         }
 
         private void RefreshStatuses()
@@ -909,8 +665,8 @@ namespace SS3D.Launcher
             _model.PlayerName = _state.PlayerName;
             _model.Port = _portText;
             _model.Version = UnityEngine.Application.version;
-            _model.UpdateAvailable = _latestTag != null;
-            _model.LatestVersion = _latestTag?.TrimStart('v') ?? "";
+            _model.UpdateAvailable = _update.LatestTag != null;
+            _model.LatestVersion = _update.LatestTag?.TrimStart('v') ?? "";
             _model.CanSelfUpdate = UpdaterLauncher.CanSelfUpdate;
             _model.FirstLaunch = _state.Recent.Count == 0;
             _model.Advanced = _advanced;
@@ -934,7 +690,7 @@ namespace SS3D.Launcher
             }
 
             _model.Recent = recent;
-            if (_operation != Operation.Updating)
+            if (_connection.Operation != MainMenuOperation.Updating)
             {
                 _model.UpdateMessage = needUpdate switch
                 {
@@ -1031,35 +787,6 @@ namespace SS3D.Launcher
             }
 
             return name;
-        }
-
-        private void Subscribe()
-        {
-            NetworkManager networkManager = InstanceFinder.NetworkManager;
-            if (_subscribed || networkManager == null)
-            {
-                return;
-            }
-
-            networkManager.ClientManager.OnClientConnectionState += HandleClientState;
-            networkManager.ClientManager.OnAuthenticated += HandleAuthenticated;
-            networkManager.ServerManager.OnServerConnectionState += HandleServerState;
-            _subscribed = true;
-        }
-
-        private void Unsubscribe()
-        {
-            NetworkManager networkManager = InstanceFinder.NetworkManager;
-            if (!_subscribed || networkManager == null)
-            {
-                _subscribed = false;
-                return;
-            }
-
-            networkManager.ClientManager.OnClientConnectionState -= HandleClientState;
-            networkManager.ClientManager.OnAuthenticated -= HandleAuthenticated;
-            networkManager.ServerManager.OnServerConnectionState -= HandleServerState;
-            _subscribed = false;
         }
     }
 }
