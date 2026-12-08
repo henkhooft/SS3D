@@ -58,10 +58,10 @@ namespace SS3D.Systems.Entities
         private readonly SyncList<Entity> _spawnedPlayers = new();
 
         /// <summary>Server-only: latest lobby character per ckey.</summary>
-        private readonly Dictionary<string, CharacterAppearance> _appearances = new();
+        private readonly CharacterAppearanceStore _appearances = new();
 
-        /// <summary>Server-only: bodies placed per job this round, so a job's players spread over its markers.</summary>
-        private readonly Dictionary<string, int> _jobSpawnTurns = new(StringComparer.Ordinal);
+        /// <summary>Server-only: picks spawn positions and owns the per-job spawn turns.</summary>
+        private readonly SpawnPositionResolver _spawnPositions = new();
 
         /// <summary>
         /// If the system already spawned all the players that were ready when the round started
@@ -190,16 +190,7 @@ namespace SS3D.Systems.Entities
                 return;
             }
 
-            CharacterAppearance appearance = message.Appearance.Sanitized();
-            // The creator only saves valid names; anything else came from an old or modified client. The body keeps
-            // the look and goes by the player's ckey (Mind.DisplayName).
-            if (!CharacterNameRules.TryNormalize(appearance.Name, out string name, out CharacterNameError error))
-            {
-                Log.Warning(this, "Refused character name from {ckey}: {error}", Logs.ServerOnly, player.Ckey, error);
-            }
-
-            appearance.Name = name;
-            _appearances[player.Ckey] = appearance;
+            _appearances.Store(player, message.Appearance, this);
         }
 
         private void ServerAddEventListeners()
@@ -279,29 +270,8 @@ namespace SS3D.Systems.Entities
         /// Spawns a mindless Human for combat/interaction testing. Server-owned; no mind or loadout.
         /// </summary>
         [Server]
-        public Entity ServerSpawnCombatDummy(Vector3 position, Quaternion rotation)
-        {
-            if (_humanPrefab == null || _humanPrefab.Count == 0)
-            {
-                Log.Error(this, "No human prefab configured on EntitySubSystem", Logs.ServerOnly);
-                return null;
-            }
-
-            Entity prefab = _humanPrefab[0];
-            Entity entity = Instantiate(prefab, position, rotation);
-            ServerManager.Spawn(entity.NetworkObject);
-
-            if (!entity.TryGetComponent(out CombatDummyBootstrap bootstrap))
-            {
-                bootstrap = entity.gameObject.AddComponent<CombatDummyBootstrap>();
-            }
-
-            bootstrap.ConfigureAsDummy();
-            bootstrap.EquipArmorTestLoadout();
-
-            Log.Information(this, "Spawned combat dummy at {position}", Logs.ServerOnly, position);
-            return entity;
-        }
+        public Entity ServerSpawnCombatDummy(Vector3 position, Quaternion rotation) =>
+            HumanPrefabs.ServerSpawnCombatDummy(_humanPrefab, ServerManager, position, rotation, this);
 
         /// <summary>
         /// Spawns a player after the round has started, as <paramref name="pickedJob"/> when given (Decision 11),
@@ -364,14 +334,7 @@ namespace SS3D.Systems.Entities
             ServerManager.Spawn(entity.NetworkObject, player.Owner);
 
             createdMind.SetPlayer(player);
-            if (_appearances.TryGetValue(player.Ckey, out CharacterAppearance appearance))
-            {
-                createdMind.CharacterName.Value = appearance.Name;
-                if (entity is Human human)
-                {
-                    human.SetAppearance(appearance);
-                }
-            }
+            _appearances.ApplyTo(player, createdMind, entity);
 
             entity.SetMind(createdMind);
 
@@ -415,105 +378,13 @@ namespace SS3D.Systems.Entities
             ServerManager.Objects.RebuildObservers(conn, timedOnly: false);
         }
 
-        /// <summary>
-        /// Operatives spawn on the map's Nuclear Operatives markers, spread over them in draw order.
-        /// Crew with a job spawn on that job's markers, taking them in turn. Everyone else (or a job with no
-        /// marker): the legacy inspector spawn transform; otherwise the first authored map spawn
-        /// marker; otherwise the walkable deck nearest the hub transform (a map that has lost its markers, started
-        /// with <see cref="RoundAdminAction.EditMapAnyway"/> to fix it); otherwise the hub transform itself (scene
-        /// spawn points are gone after Phase 3h).
-        /// </summary>
-        private const int NoMarkerSearchRadius = 64;
-
         protected override void OnAwake()
         {
             base.OnAwake();
             _hasSpawnedInitialPlayers.OnChange += SyncHasSpawnedInitialPlayers;
         }
 
-        private Vector3 ResolveSpawnPosition(Player player)
-        {
-            if (TryResolveOperativeSpawn(player, out Vector3 operativeSpawn))
-            {
-                return operativeSpawn;
-            }
-
-            if (TryResolveJobSpawn(player, out Vector3 jobSpawn))
-            {
-                return jobSpawn;
-            }
-
-            if (_spawnPoint != null)
-            {
-                return _spawnPoint.position;
-            }
-
-            if (SubSystems.TryGet(out TileSubSystem tile)
-                && tile.SpawnPoints != null
-                && tile.SpawnPoints.Count > 0)
-            {
-                return tile.SpawnPoints.Records[0].Position;
-            }
-
-            if (StationBoundsRescue.TryFindWalkableDeck(transform.position, NoMarkerSearchRadius, out Vector3 deck))
-            {
-                return deck;
-            }
-
-            return transform.position;
-        }
-
-        private bool TryResolveJobSpawn(Player player, out Vector3 position)
-        {
-            position = default;
-            if (!SubSystems.TryGet(out RoleSubSystem roles) || !roles.TryGetRole(player, out RoleData role)
-                || role == null || role.IsAntagonist
-                || !SubSystems.TryGet(out TileSubSystem tile) || tile.SpawnPoints == null)
-            {
-                return false;
-            }
-
-            _jobSpawnTurns.TryGetValue(role.Name, out int turn);
-            if (!tile.SpawnPoints.TryGetJobSpawn(role.Name, turn, out position))
-            {
-                return false;
-            }
-
-            _jobSpawnTurns[role.Name] = turn + 1;
-            return true;
-        }
-
-        private static bool TryResolveOperativeSpawn(Player player, out Vector3 position)
-        {
-            position = default;
-            if (!SubSystems.TryGet(out RoleSubSystem roles) || !roles.IsOperative(player)
-                || !SubSystems.TryGet(out TileSubSystem tile) || tile.SpawnPoints == null)
-            {
-                return false;
-            }
-
-            List<SpawnPointRecord> markers = tile.SpawnPoints.Records
-                .Where(record => record.Kind == SpawnPointKind.Antagonist
-                    && record.AntagonistCategory == AntagonistSpawnCategory.NuclearOperatives)
-                .ToList();
-            if (markers.Count == 0)
-            {
-                return false;
-            }
-
-            int index = 0;
-            for (int i = 0; i < roles.Operatives.Count; i++)
-            {
-                if (roles.Operatives[i] == player)
-                {
-                    index = i;
-                    break;
-                }
-            }
-
-            position = markers[index % markers.Count].Position;
-            return true;
-        }
+        private Vector3 ResolveSpawnPosition(Player player) => _spawnPositions.Resolve(player, _spawnPoint, transform.position);
 
         /// <summary>
         /// Spawns all the players that are ready when the round starts. Players who observed during the warmup
@@ -572,11 +443,11 @@ namespace SS3D.Systems.Entities
             }
 
             _hasSpawnedInitialPlayers.Value = false;
-            _jobSpawnTurns.Clear();
+            _spawnPositions.Clear();
             _spawnedPlayers.Clear();
-            _respawnCooldown.Clear();
+            _deaths.ClearCooldowns();
             _observerCkeys.Clear();
-            DespawnCorpses();
+            _deaths.ServerDespawnCorpses(ServerManager);
         }
 
         [Server]

@@ -12,25 +12,6 @@ using UnityEngine;
 namespace SS3D.Systems.Entities
 {
     /// <summary>
-    /// Server rules for the lobby's Observe button (<c>observer.md</c> §2, <c>lobby.md</c> §7). Observing is immediate,
-    /// before or during the round, but only while a station is loaded (lobby effort Decision 9): during the warmup
-    /// before the round starts and while it runs. The lobby countdown runs with no station, so it can't be observed.
-    /// </summary>
-    public static class ObserveRules
-    {
-        /// <summary>The round states with a loaded station a ghost can enter.</summary>
-        public static bool StationLoaded(RoundState state, StationLoadState load) =>
-            (state is RoundState.WarmingUp or RoundState.Ongoing) && load == StationLoadState.Ready;
-
-        /// <summary>Why an observe request is refused, or null when it is allowed.</summary>
-        public static string Refusal(bool stationLoaded, bool hasEntity)
-        {
-            if (!stationLoaded) return "You can only observe once the station is loaded.";
-            return hasEntity ? "You are already in the round." : null;
-        }
-    }
-
-    /// <summary>
     /// Observer mode (<c>observer.md</c> §2 first pass): a player who chose Observe enters the round as a
     /// ghost with no body behind it, straight away, and is taken off the ready list. An observer can never
     /// respawn or late-join that round; round end returns them to the lobby like everyone else.
@@ -81,7 +62,7 @@ namespace SS3D.Systems.Entities
         [Server]
         private Entity SpawnObserver(Player player)
         {
-            GameObject ghostPrefab = ResolveGhostPrefab();
+            GameObject ghostPrefab = HumanPrefabs.FindGhost(_humanPrefab);
             if (ghostPrefab == null)
             {
                 Log.Error(this, "No ghost prefab on the human prefab; cannot spawn an observer", Logs.ServerOnly);
@@ -109,24 +90,6 @@ namespace SS3D.Systems.Entities
 
             Log.Information(this, "{ckey} is observing as {entity}", Logs.ServerOnly, player.Ckey, ghost.name);
             return ghost;
-        }
-
-        private GameObject ResolveGhostPrefab()
-        {
-            if (_humanPrefab == null)
-            {
-                return null;
-            }
-
-            foreach (Entity prefab in _humanPrefab)
-            {
-                if (prefab is Human human && human.Ghost != null)
-                {
-                    return human.Ghost;
-                }
-            }
-
-            return null;
         }
     }
 }
