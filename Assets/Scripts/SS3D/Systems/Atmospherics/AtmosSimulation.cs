@@ -78,55 +78,8 @@ namespace SS3D.Systems.Atmospherics
             _gasTypeCount = Mathf.Clamp(gasTypeCount, 1, AtmosConstants.MaxGasTypes);
             _activeCells = new NativeList<int>(Allocator.Persistent);
             _workingSet = new NativeList<int>(Allocator.Persistent);
-            _specificHeats = BuildSpecificHeats(specificHeats);
-            _molarMasses = BuildMolarMasses(molarMasses);
-        }
-
-        private static NativeArray<float> BuildSpecificHeats(float[] overrides)
-        {
-            var heats = new NativeArray<float>(AtmosConstants.MaxGasTypes, Allocator.Persistent);
-
-            // Core gas defaults first, so an unassigned registry still has sane thermodynamics.
-            foreach (GasDefault gas in GasDefaults.Core)
-            {
-                if (gas.Id < AtmosConstants.MaxGasTypes)
-                    heats[gas.Id] = gas.SpecificHeat;
-            }
-
-            if (overrides != null)
-            {
-                int count = Mathf.Min(overrides.Length, AtmosConstants.MaxGasTypes);
-                for (int i = 0; i < count; i++)
-                {
-                    if (overrides[i] > 0f)
-                        heats[i] = overrides[i];
-                }
-            }
-
-            return heats;
-        }
-
-        private static NativeArray<float> BuildMolarMasses(float[] overrides)
-        {
-            var masses = new NativeArray<float>(AtmosConstants.MaxGasTypes, Allocator.Persistent);
-
-            foreach (GasDefault gas in GasDefaults.Core)
-            {
-                if (gas.Id < AtmosConstants.MaxGasTypes)
-                    masses[gas.Id] = gas.MolarMass;
-            }
-
-            if (overrides != null)
-            {
-                int count = Mathf.Min(overrides.Length, AtmosConstants.MaxGasTypes);
-                for (int i = 0; i < count; i++)
-                {
-                    if (overrides[i] > 0f)
-                        masses[i] = overrides[i];
-                }
-            }
-
-            return masses;
+            _specificHeats = AtmosNativeBuffers.BuildSpecificHeats(specificHeats);
+            _molarMasses = AtmosNativeBuffers.BuildMolarMasses(molarMasses);
         }
 
         public bool TryGetCellIndex(TileCoord coord, out int cellIndex)
@@ -286,15 +239,7 @@ namespace SS3D.Systems.Atmospherics
 
         public float GetCellMoles(int cellIndex)
         {
-            if (cellIndex < 0 || cellIndex >= _cellCount)
-                return 0f;
-
-            float totalMoles = 0f;
-            int baseIndex = cellIndex * AtmosConstants.MaxGasTypes;
-            for (int gasId = 0; gasId < _gasTypeCount; gasId++)
-                totalMoles += _molesRead[baseIndex + gasId];
-
-            return totalMoles;
+            return AtmosTickStages.GetCellMoles(ref _molesRead, _gasTypeCount, _cellCount, cellIndex);
         }
 
         public void CreateChunk(TileChunkRef chunkRef)
@@ -386,14 +331,21 @@ namespace SS3D.Systems.Atmospherics
             if (_cellCount == 0)
                 return;
 
-            RebuildActiveList();
+            AtmosTickStages.RebuildActiveList(ref _activeCells, _pendingActivate, _setScratch, ref _cellMeta, _cellCount);
             if (_activeCells.Length == 0)
                 return;
 
-            BuildWorkingSet();
-            ClearBurnIntensityActiveOnly();
+            AtmosTickStages.BuildWorkingSet(ref _activeCells, ref _workingSet, _setScratch, ref _neighbours, _cellCount);
+            AtmosTickStages.ClearBurnIntensityActiveOnly(ref _activeCells, ref _burnIntensity);
 
-            int substeps = GetEdgeFlowSubsteps();
+            int substeps = AtmosTickStages.GetEdgeFlowSubsteps(
+                ref _activeCells,
+                ref _molesRead,
+                ref _cellMeta,
+                ref _neighbours,
+                ref _edgeFlow,
+                _gasTypeCount,
+                _cellCount);
             LastSubsteps = substeps;
             float subDelta = deltaTime / substeps;
 
@@ -404,7 +356,7 @@ namespace SS3D.Systems.Atmospherics
             RunReactJob(deltaTime);
             RunConductHeatJob(deltaTime);
 
-            RefreshActiveListFromWorkingSet();
+            AtmosTickStages.RefreshActiveListFromWorkingSet(ref _activeCells, ref _workingSet, ref _cellMeta, ref _burnIntensity, _cellCount);
         }
 
         public bool TryGetCellDebugInfo(TileCoord coord, out AtmosCellDebugInfo info)
@@ -713,109 +665,12 @@ namespace SS3D.Systems.Atmospherics
             _pendingRefresh.Clear();
         }
 
-        private void RebuildActiveList()
-        {
-            _setScratch.Clear();
-            for (int i = 0; i < _activeCells.Length; i++)
-                _setScratch.Add(_activeCells[i]);
-
-            foreach (int cellIndex in _pendingActivate)
-                _setScratch.Add(cellIndex);
-
-            _pendingActivate.Clear();
-            _activeCells.Clear();
-
-            foreach (int cellIndex in _setScratch)
-            {
-                if (cellIndex < 0 || cellIndex >= _cellCount)
-                    continue;
-
-                if (_cellMeta[cellIndex].IsSimulated)
-                    _activeCells.Add(cellIndex);
-            }
-        }
-
-        private void BuildWorkingSet()
-        {
-            _setScratch.Clear();
-            _workingSet.Clear();
-
-            for (int i = 0; i < _activeCells.Length; i++)
-            {
-                int cellIndex = _activeCells[i];
-                if (_setScratch.Add(cellIndex))
-                    _workingSet.Add(cellIndex);
-
-                for (int direction = 0; direction < 4; direction++)
-                {
-                    int neighbourIndex = _neighbours[cellIndex].Get(direction);
-                    if (neighbourIndex < 0 || neighbourIndex >= _cellCount)
-                        continue;
-
-                    if (_setScratch.Add(neighbourIndex))
-                        _workingSet.Add(neighbourIndex);
-                }
-            }
-        }
-
-        private void RefreshActiveListFromWorkingSet()
-        {
-            _activeCells.Clear();
-            for (int i = 0; i < _workingSet.Length; i++)
-            {
-                int cellIndex = _workingSet[i];
-                if (cellIndex < 0 || cellIndex >= _cellCount)
-                    continue;
-
-                if (_cellMeta[cellIndex].IsSimulated)
-                    _activeCells.Add(cellIndex);
-                else if (_burnIntensity.IsCreated)
-                    _burnIntensity[cellIndex] = 0f;
-            }
-        }
-
         private void QueueActivate(int cellIndex)
         {
             if (cellIndex < 0 || cellIndex >= _cellCount)
                 return;
 
             _pendingActivate.Add(cellIndex);
-        }
-
-        // Fixed count while anything is moving, so wave speed stays the same through a breach; a
-        // calm station keeps the cost of a single substep.
-        private int GetEdgeFlowSubsteps()
-        {
-            for (int i = 0; i < _activeCells.Length; i++)
-            {
-                int cellIndex = _activeCells[i];
-                float selfPressure = GetPressure(cellIndex, _cellMeta[cellIndex]);
-                AtmosEdgeFlow selfFlow = _edgeFlow[cellIndex];
-                if (Mathf.Abs(selfFlow.North) > AtmosFluxConstants.EdgeFlowSubstepFlow ||
-                    Mathf.Abs(selfFlow.East) > AtmosFluxConstants.EdgeFlowSubstepFlow)
-                {
-                    return AtmosFluxConstants.MaxBreachSubsteps;
-                }
-
-                for (int direction = 0; direction < 4; direction++)
-                {
-                    int neighbourIndex = _neighbours[cellIndex].Get(direction);
-                    if (neighbourIndex < 0 || _cellMeta[neighbourIndex].State == AtmosCellState.Blocked)
-                        continue;
-
-                    float neighbourPressure = GetPressure(neighbourIndex, _cellMeta[neighbourIndex]);
-                    if (Mathf.Abs(selfPressure - neighbourPressure) > AtmosFluxConstants.EdgeFlowSubstepPressure)
-                        return AtmosFluxConstants.MaxBreachSubsteps;
-
-                    if (direction >= 2 &&
-                        Mathf.Abs(_edgeFlow[neighbourIndex].Get(direction - 2)) > AtmosFluxConstants.EdgeFlowSubstepFlow)
-                    {
-                        return AtmosFluxConstants.MaxBreachSubsteps;
-                    }
-                }
-            }
-
-            return 1;
         }
 
         private void RunShareGasJob(float deltaTime, float cellPassDeltaTime)
@@ -886,54 +741,18 @@ namespace SS3D.Systems.Atmospherics
             job.Schedule().Complete();
         }
 
-        private void ClearBurnIntensityActiveOnly()
-        {
-            if (!_burnIntensity.IsCreated)
-                return;
-
-            for (int i = 0; i < _activeCells.Length; i++)
-            {
-                int cellIndex = _activeCells[i];
-                if (cellIndex >= 0 && cellIndex < _burnIntensity.Length)
-                    _burnIntensity[cellIndex] = 0f;
-            }
-        }
-
         private void ResizeBuffers(int cellCount)
         {
             int moleStride = cellCount * AtmosConstants.MaxGasTypes;
-            ResizeNativeArray(ref _molesRead, moleStride);
-            ResizeNativeArray(ref _molesWrite, moleStride);
-            ResizeNativeArray(ref _cellMeta, cellCount);
-            ResizeNativeArray(ref _cellMetaWrite, cellCount);
-            ResizeNativeArray(ref _neighbours, cellCount);
-            ResizeNativeArray(ref _energyScratch, cellCount);
-            ResizeNativeArray(ref _burnIntensity, cellCount);
-            ResizeNativeArray(ref _edgeFlow, cellCount);
-            ResizeNativeArray(ref _edgeScratch, cellCount);
-        }
-
-        private static void ResizeNativeArray<T>(ref NativeArray<T> array, int length) where T : struct
-        {
-            if (length <= 0)
-            {
-                if (array.IsCreated)
-                    array.Dispose();
-                array = default;
-                return;
-            }
-
-            var resized = new NativeArray<T>(length, Allocator.Persistent);
-
-            if (array.IsCreated)
-            {
-                // Preserve already-initialised cells; growing must not wipe existing chunks.
-                int copyLength = Mathf.Min(array.Length, length);
-                NativeArray<T>.Copy(array, resized, copyLength);
-                array.Dispose();
-            }
-
-            array = resized;
+            AtmosNativeBuffers.ResizeNativeArray(ref _molesRead, moleStride);
+            AtmosNativeBuffers.ResizeNativeArray(ref _molesWrite, moleStride);
+            AtmosNativeBuffers.ResizeNativeArray(ref _cellMeta, cellCount);
+            AtmosNativeBuffers.ResizeNativeArray(ref _cellMetaWrite, cellCount);
+            AtmosNativeBuffers.ResizeNativeArray(ref _neighbours, cellCount);
+            AtmosNativeBuffers.ResizeNativeArray(ref _energyScratch, cellCount);
+            AtmosNativeBuffers.ResizeNativeArray(ref _burnIntensity, cellCount);
+            AtmosNativeBuffers.ResizeNativeArray(ref _edgeFlow, cellCount);
+            AtmosNativeBuffers.ResizeNativeArray(ref _edgeScratch, cellCount);
         }
 
         private void ClearMoles(int cellIndex)
@@ -954,10 +773,7 @@ namespace SS3D.Systems.Atmospherics
 
         private float GetPressure(int cellIndex, AtmosCellMeta meta)
         {
-            if (meta.Volume <= 0f || meta.Temperature <= 0f)
-                return 0f;
-
-            return GetCellMoles(cellIndex) * AtmosFluxConstants.GasConstant * meta.Temperature / meta.Volume / 1000f;
+            return AtmosTickStages.GetPressure(ref _molesRead, _gasTypeCount, _cellCount, cellIndex, meta);
         }
 
         private TileCoord IndexToCoord(int cellIndex)
