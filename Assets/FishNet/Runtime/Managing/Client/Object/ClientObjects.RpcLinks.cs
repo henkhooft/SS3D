@@ -59,8 +59,14 @@ namespace FishNet.Managing.Client
                 }
                 else if (link.RpcPacketId == PacketId.Reconcile)
                 {
-                    Packets.GetPacketLength((ushort)PacketId.Reconcile, reader, channel);
-                    nb.OnReconcileRpc(readerStartAfterDebug, link.RpcHash, reader, channel);
+                    dataLength = Packets.GetPacketLength((ushort)PacketId.Reconcile, reader, channel);
+                    // SS3D patch: death destroys the body's predicted HumanoidLivingController on a still-spawned
+                    // object, and reconciles already queued for it threw MissingReferenceException on the
+                    // dead player's client. Skip it, as ParseReconcileRpc does for the unlinked path.
+                    if (nb == null)
+                        SkipDataLength((ushort)PacketId.Reconcile, reader, dataLength);
+                    else
+                        nb.OnReconcileRpc(readerStartAfterDebug, link.RpcHash, reader, channel);
                 }
             }
             // Could not find NetworkObject.
