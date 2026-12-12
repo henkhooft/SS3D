@@ -2,7 +2,7 @@
 > Touches systems: docs governance (`.claude/skills/`, `CONTRIBUTING.md`, `.github/PULL_REQUEST_TEMPLATE.md`), CI (`.github/workflows/`, Phase 3 only)
 > Status: in-progress
 
-**Progress:** Phase 1 done (the `independent-review` skill). Phase 2 pilot run twice (v1 and the four-dimension v2) on RE-SS3D/SS3D#1529, #1530, #1532 and #1534, and marked by the owner. **Go**, owner, 2026-11-18: the skill is the loop's stage-5 gate (`2026-11_autonomous-dev-loop.md`); Phase 3 CI waits for Playtest 1. EditMode for trusted authors' fork PRs merged separately (RE-SS3D/SS3D#1542, decision 22). Since 2026-11-30 the output is a review comment backed by a local briefing (decision 23). Since 2026-12-01 it sets a required **Independent review** check (decisions 27–29), which a develop-only push keeps (decision 32). Since 2026-12-04 the review takes a stand instead of asking the owner, and blocks unrelated work, stray files and new tech debt of a named kind (decisions 34–35). Since 2026-12-11 it blocks a PR for size only when too much of it goes unread, gameplay never blocks, and a waiver can't pass a bug (decision 39); the regression re-run for it is open.
+**Progress:** Phase 1 done (the `independent-review` skill). Phase 2 pilot run twice (v1 and the four-dimension v2) on RE-SS3D/SS3D#1529, #1530, #1532 and #1534, and marked by the owner. **Go**, owner, 2026-11-18: the skill is the loop's stage-5 gate (`2026-11_autonomous-dev-loop.md`); Phase 3 CI waits for Playtest 1. EditMode for trusted authors' fork PRs merged separately (RE-SS3D/SS3D#1542, decision 22). Since 2026-11-30 the output is a review comment backed by a local briefing (decision 23). Since 2026-12-01 it sets a required **Independent review** check (decisions 27–29), which a develop-only push keeps (decision 32). Since 2026-12-04 the review takes a stand instead of asking the owner, and blocks unrelated work, stray files and new tech debt of a named kind (decisions 34–35). Since 2026-12-11 it blocks a PR for size only when too much of it goes unread, gameplay never blocks, and a waiver can't pass a bug (decision 39); the regression re-run for it is open. Since 2026-12-12 the reviewer chooses its own staffing and the skill states goals rather than procedure (decision 40); its regression re-run is open too.
 
 # Independent review (Nov 2026)
 
@@ -333,6 +333,16 @@ Settled with the owner in a grilling session, 2026-11-17.
       and item 6 fires only on what stays unread past that: about 7,500 runtime lines, six PRs in that period
       (#1553, #1569, #1586, #1587, #1615, #1626). Risk-route reviews cost about $5 (median) with one reader; the
       cost with three is not measured yet.
+40. **The reviewer staffs itself; the skill states goals, not procedure** (owner, 2026-12-12). Current models read
+    far more than the 300/1,500-line budgets assumed, and the 400k-token context before compaction leaves room for a
+    larger inline read. The fixed routes and counts (decisions 18, 26, 37 and 39's reader budget) are gone: the
+    reviewer chooses how many readers by the PR's size and risk, reads the riskiest code first, and lists whatever
+    stays unread. The pilot lessons stay in the skill as one line, since they are why a large PR still gets readers:
+    a single reader under-rated blockers (decision 20) and an inline mid-sized review missed one (decision 37).
+    Bar item 6 is a judgement on the unread list rather than a 3,000-line count. The bar, the verdicts, the blind
+    order and the gate contract (`Tools/review/test_review_contract.py`) are unchanged, and the skill is about half
+    its former length. The regression set re-runs on this version; if blockers are lost to under-staffing, the
+    lesson goes back into the skill as guidance before a number does.
 
 ## Phases
 

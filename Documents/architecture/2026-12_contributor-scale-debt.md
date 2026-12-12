@@ -134,7 +134,7 @@ A and B can run in parallel. C, D, E and I can run in parallel once their depend
   - PlayMode fixtures pin the character, job, quality tier and Game-view size, instead of reading the developer's saved ones (`e8db13ca`, `dc2624cb1`).
   - Ban `WaitForEndOfFrame` in tests and in runtime code reached from batchmode, with an analyzer rule or a test (`e85ab7f05`, `53c938481`).
 - **B5 — Failure tracking where contributors look.**
-  - `nightly-failure` / `weekly-failure` issues open on RE-SS3D/SS3D, and `AGENTS.md`'s session-start command names `--repo`.
+  - `nightly-failure` / `weekly-failure` issues open on RE-SS3D/SS3D.
   - Close henkhooft/SS3D#275 if `473c39ae6` fixed it.
 - **B6 — A validation path without MCP.** `Tools/run_tests.sh` / `.ps1` runs EditMode (and the PlayMode fixtures `playmode_plan.py` picks) through Unity batchmode `-runTests`, with the Editor closed, on Windows, macOS and Linux. `validate.sh` stays the in-Editor tool. `CONTRIBUTING.md` step 4 offers both.
 - **B7 — Renderer contract test.** One EditMode test asserts what the four URP tier assets and the renderer must hold:

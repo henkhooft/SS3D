@@ -1,10 +1,6 @@
 # Agent guide — SS3D
 
-SS3D is a Unity 6 / URP multiplayer game on FishNet; gameplay code lives under `Assets/Scripts/SS3D/`. This file holds the **tripwires**: mistakes that are frequent, costly or silent. [Documents/SKILL.md](Documents/SKILL.md) is canonical for everything you write under `Documents/` (layers, headers, templates, linking); read it first.
-
-## Session start: check the last nightly
-
-Run `gh issue list --label nightly-failure --state open` (and `--label weekly-failure` before UI or session work). An open issue means develop is already red: read it before blaming your change for a failure it lists, fix the failure (or link the PR that does) when your change touches a system it lists, and add nothing to a tier that is over its budget ([testing philosophy](Documents/architecture/2026-11_testing-philosophy.md#harness-contracts) D7, D9).
+SS3D is a Unity 6 / URP multiplayer game on FishNet; gameplay code lives under `Assets/Scripts/SS3D/`. This file holds the **tripwires**: mistakes that are frequent, costly or silent. Before writing or editing anything under `Documents/`, read [Documents/SKILL.md](Documents/SKILL.md): it is canonical for layers, headers, templates and linking.
 
 ## Navigate docs before searching code
 
@@ -34,7 +30,7 @@ A map whose `Verified` stamp is far behind `HEAD` may be stale: confirm its **St
 ## Versioning and testing
 
 - **Versioning:** a change that breaks old saves bumps `PersistenceEnvelope.CurrentSchemaVersion`; one that breaks old clients has `Protocol-Bump: yes` in its commit message's final trailer block, beside `Co-Authored-By:` (the protocol number itself is never hand-edited); a commit that completes a player-visible feature ends with `Version-Bump: minor`. MAJOR is a team decision ([game versioning](Documents/architecture/2026-10_game-versioning.md)).
-- **Testing:** run every test you add or edit before the PR leaves draft, and again after a rebase: `Testing/ui/validate.sh --steps compile,editmode` plus the focused steps for the systems you touched, and `visual` (reading its screenshots) only for visual changes. On Windows, run the same commands from Git Bash ([Windows](Testing/ui/README.md#windows)). A change to replicated state is checked from a remote client watching it happen (`--steps mppm:<scenario>`): host and late-join runs miss most network bugs. `--nightly` and `--weekly` are for the owner to ask for; they take ~25 min and run on the self-hosted runner. Tiers: [testing philosophy](Documents/architecture/2026-11_testing-philosophy.md); runbook: [Testing/ui/README.md](Testing/ui/README.md).
+- **Testing:** run every test you add or edit before the PR leaves draft, and again after a rebase, with targeted `Testing/ui/validate.sh --steps …` ([runbook](Testing/ui/README.md)). A change to replicated state is checked from a remote client watching it happen (`--steps mppm:<scenario>`): host and late-join runs miss most network bugs. `--nightly` and `--weekly` are the owner's to ask for. Before blaming your change for a failure, check for an open `nightly-failure` issue: develop may already be red.
 
 ## Composition, prefabs and UI
 
@@ -45,7 +41,7 @@ Before adding a SubSystem, entity behaviour or UI surface, read [agent-first com
 - New UI is UI Toolkit (UXML/USS) with the catalog/path pattern: interim reference [machine-interface](Documents/architecture/systems/machine-interface.md), target shell [ui-shell](Documents/architecture/systems/ui-shell.md). Extend `UiCatalogBuilderKit` / the umbrella rebuild rather than adding a per-surface `Rebuild Asset Catalog` MenuItem.
 - uGUI/TMP is condemned: replace it, never extend or bridge-migrate it. Analyzer rule SS3D0004 enforces this outside the ten grandfathered views; keep those views from growing, and fix rather than suppress ([analyzer gate](Documents/architecture/systems/analyzer-gate.md)).
 - A system map marked **condemned** is replaced per its linked design doc with a Phase 0 purge, not fixed or extended.
-- **Guardrails:** when the **Class size** check, `SystemsFolderCycleTests` or an analyzer rule fails, split the code. Class size fails a PR that grows a type over 900 lines past its size on develop (`python3 -I -B Tools/ci/class_size.py --base upstream/develop` runs it locally). Letting growth through needs the owner's go: give the reason under the PR's **Code decisions**; a maintainer accepts class-size growth with the `class-size-waived` label and any other raise with `review-waived`.
+- **Guardrails:** when the **Class size** check, `SystemsFolderCycleTests` or an analyzer rule fails, split the code rather than raise the limit. Growth past a guardrail needs the owner's go, with the reason under the PR's **Code decisions**.
 
 ## Networking and interactions
 
