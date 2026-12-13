@@ -117,6 +117,8 @@ Every device sits where a pipe would, with fixed ports, so its facing decides wh
 - **Ignitors** make a spark on demand (§5).
 - **Connector ports** let a portable canister plug into a line, as both a source and a store of gas.
 
+Pumps, filters and mixers start off, and anyone with Engineering access switches them on or off by hand without opening the panel, as /tg/'s ctrl-click does. Vents and scrubbers start on (owner, 2026-12-13). Devices already placed in a saved map keep the state they were saved with.
+
 ### Gas canisters and large tanks
 
 Portable canisters hold gas at high pressure: air, oxygen, nitrogen, CO₂ and plasma, plus an empty one, and large 2 m tanks of air, oxygen and plasma. They follow /tg/ (`machinery/portable/canister.dm`): a canister spawns at 45 atm, half of its 90 atm rating, and anyone can open its valve to release gas into the room up to a release pressure set between 0.1 and 25 atm. The gas it gives out is the room's from then on, so an open plasma canister floods a room exactly as a plasma leak does. A canister isn't anchored, so anyone can drag it, and it vents wherever it stands; a large tank stays where it was built, as in /tg/. Until connector ports exist, the large tanks work like big canisters, with the same valve.

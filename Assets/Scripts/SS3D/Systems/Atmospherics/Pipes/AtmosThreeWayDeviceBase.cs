@@ -24,6 +24,11 @@ namespace SS3D.Systems.Atmospherics.Pipes
         private GasPipeNetworkId _sideId = GasPipeNetworkId.None;
         private int _resolvedPortsVersion = -1;
 
+        // Filters and mixers start off and switch by hand, as pumps do.
+        protected override bool StartsOn => false;
+
+        protected override bool HasHandSwitch => true;
+
         public override TileLayer[] PipeLayers => _lines;
 
         public TileLayer[] PortLines => _lines;

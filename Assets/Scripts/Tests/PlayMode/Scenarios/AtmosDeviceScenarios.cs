@@ -5,6 +5,9 @@ using NUnit.Framework;
 using SS3D.Core;
 using SS3D.Systems.Atmospherics;
 using SS3D.Systems.Atmospherics.Pipes;
+using SS3D.Systems.IdAccess;
+using SS3D.Systems.Inventory.Containers;
+using SS3D.Systems.Inventory.Items.Generic;
 using SS3D.Systems.Tile;
 using SS3D.UI.MachineInterface;
 using UnityEngine;
@@ -44,6 +47,8 @@ namespace SS3D.Tests
             FilterInterfaceController panel = filter.GetComponent<FilterInterfaceController>();
 
             yield return WaitFor(() => filter.TryGetConnectedNetwork(out _), "the filter joins its three lines", 5f);
+            Assert.IsFalse(filter.GetState(), "A fresh filter starts off");
+            yield return SwitchOnWithEngineeringId(filter);
             filter.ServerToggleGas(AtmosConstants.Plasma);
             Assert.IsTrue(Atmos.PipeRegistry.TryFillNetwork(
                 GasPipeSegmentKey.From(inletPipe),
@@ -68,6 +73,8 @@ namespace SS3D.Tests
             AtmosMixerController mixer = PlaceDevice<AtmosMixerController>("AtmosMixerL", centre);
 
             yield return WaitFor(() => mixer.TryGetConnectedNetwork(out _), "the plate finds its line", 5f);
+            Assert.IsFalse(mixer.GetState(), "A fresh mixer starts off");
+            mixer.ServerSetEnabled(true);
             Atmos.PipeRegistry.TryFillNetwork(GasPipeSegmentKey.From(inlet1), AtmosGasMix.Pure(AtmosConstants.Oxygen), FillKpa);
             Atmos.PipeRegistry.TryFillNetwork(GasPipeSegmentKey.From(inlet2), AtmosGasMix.Pure(AtmosConstants.Nitrogen), FillKpa);
 
@@ -179,6 +186,30 @@ namespace SS3D.Tests
                 .GetField("_powerConsumer", BindingFlags.Instance | BindingFlags.NonPublic)
                 .SetValue(device, null);
             return device;
+        }
+
+        /// <summary>
+        /// The hand switch, as a player without an ID and then with an Engineering one: refused, then on. Leaves the
+        /// spawned card in the body's hand for the room reset.
+        /// </summary>
+        private IEnumerator SwitchOnWithEngineeringId(AtmosPortControllerBase device)
+        {
+            HumanInventory inventory = Body.GetComponent<HumanInventory>();
+            while (AccessCredentialResolver.TryResolveBoundRecord(inventory, out _, out IDCard jobCard))
+                jobCard.Delete();
+            EmptyHands(Body);
+            yield return Hold(0.3f);
+            Assert.IsFalse(device.ServerTrySwitch(Body.gameObject), "No ID, no switch");
+            Assert.IsFalse(device.GetState(), "and it stays off");
+
+            IdAccessSubSystem idAccess = SubSystems.Get<IdAccessSubSystem>();
+            CrewRecord engineer = idAccess.CreateCrewRecord("Engineer", "Station Engineer", Department.Engineering, new AccessMask(AccessLevel.Engineering));
+            yield return Console.Expect("spawn IDCard hand", "spawned in hand");
+            IDCard card = inventory.Hands.SelectedHand.ItemInHand.GetComponent<IDCard>();
+            idAccess.BindIdCard(card, engineer.Id);
+            yield return null;
+            Assert.IsTrue(device.ServerTrySwitch(Body.gameObject), "An Engineering ID switches it");
+            Assert.IsTrue(device.GetState(), "on");
         }
 
         private IEnumerator OpenPanel(MachineInterfaceBehaviour panel, string interfaceId)

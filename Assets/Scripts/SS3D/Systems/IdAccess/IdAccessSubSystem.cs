@@ -120,6 +120,13 @@ namespace SS3D.Systems.IdAccess
             return result;
         }
 
+        /// <summary>
+        /// <see cref="CheckAccess(HumanInventory, AccessMask, IAuthLogDevice)"/> for whoever <paramref name="actor"/> is
+        /// (a body or a child of one), for systems that don't depend on the inventory folder. No body, no credential.
+        /// </summary>
+        public AccessCheckResult CheckAccess(GameObject actor, AccessMask requiredAccess, IAuthLogDevice device) =>
+            CheckAccess(actor != null ? actor.GetComponentInParent<HumanInventory>() : null, requiredAccess, device);
+
         public AccessMask ResolveCredentialMask(HumanInventory inventory)
         {
             if (!AccessCredentialResolver.TryResolveBoundRecord(inventory, out CrewRecordId recordId, out _))

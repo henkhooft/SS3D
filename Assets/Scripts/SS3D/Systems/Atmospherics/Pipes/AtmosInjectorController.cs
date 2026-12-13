@@ -19,13 +19,7 @@ namespace SS3D.Systems.Atmospherics.Pipes
 
         public override TileLayer[] PipeLayers => AtmosDevicePipeResolver.AnyLineLayers;
 
-        public override void OnStartServer()
-        {
-            base.OnStartServer();
-            ServerSetEnabled(false);
-        }
-
-        protected override PortSetup DefaultSetup() => new() { enabled = false };
+        protected override bool StartsOn => false;
 
         public override IInteraction[] CreateTargetInteractions(InteractionEvent interactionEvent)
         {

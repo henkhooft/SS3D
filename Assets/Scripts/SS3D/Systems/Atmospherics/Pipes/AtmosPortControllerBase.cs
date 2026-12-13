@@ -8,8 +8,10 @@ using SS3D.Interactions.Interfaces;
 using SS3D.Systems.Atmospherics;
 using SS3D.Systems.Tile;
 using SS3D.Systems.Electricity;
+using SS3D.Systems.IdAccess;
 using System;
 using UnityEngine;
+using AudioType = SS3D.Systems.Audio.AudioType;
 
 namespace SS3D.Systems.Atmospherics.Pipes
 {
@@ -26,6 +28,9 @@ namespace SS3D.Systems.Atmospherics.Pipes
 
         [SerializeField]
         private BasicPowerConsumer _powerConsumer;
+
+        /// <summary>/tg/ <c>deniedbeep.ogg</c>, the same clip as <c>ConsoleAudio.DeniedBeep</c> (UI assembly).</summary>
+        private const string DeniedBeepClip = "eadc679df27245caa064304fb3c7408e";
 
         private readonly SyncVar<bool> _enabled = new(true);
 
@@ -69,9 +74,23 @@ namespace SS3D.Systems.Atmospherics.Pipes
             }
         }
 
+        /// <summary>
+        /// Whether a fresh device runs. Vents and scrubbers do; pumps, filters and mixers start off for someone to switch
+        /// on, as /tg/'s plain (not <c>/on</c>) subtypes do (owner, 2026-12-13).
+        /// </summary>
+        protected virtual bool StartsOn => true;
+
+        /// <summary>
+        /// Whether the device has an on/off verb beside its panel (/tg/'s ctrl-click switch on pumps, filters and mixers),
+        /// for anyone carrying Engineering access, as the panel itself asks.
+        /// </summary>
+        protected virtual bool HasHandSwitch => false;
+
         public override IInteraction[] CreateTargetInteractions(InteractionEvent interactionEvent)
         {
-            return System.Array.Empty<IInteraction>();
+            return HasHandSwitch
+                ? new IInteraction[] { new AtmosHandSwitchInteraction(this) }
+                : System.Array.Empty<IInteraction>();
         }
 
         public bool GetState() => _enabled.Value;
@@ -90,7 +109,7 @@ namespace SS3D.Systems.Atmospherics.Pipes
         public string SetupKey => "atmos-device";
 
         /// <summary>This device's settings as a freshly spawned one has them.</summary>
-        protected virtual PortSetup DefaultSetup() => new() { enabled = true };
+        protected virtual PortSetup DefaultSetup() => new();
 
         protected virtual PortSetup CurrentSetup() => new() { enabled = _enabled.Value };
 
@@ -100,12 +119,12 @@ namespace SS3D.Systems.Atmospherics.Pipes
         public string CaptureSetup()
         {
             string current = JsonUtility.ToJson(CurrentSetup());
-            return current == JsonUtility.ToJson(DefaultSetup()) ? null : current;
+            return current == JsonUtility.ToJson(FreshSetup()) ? null : current;
         }
 
         public void RestoreSetup(string json)
         {
-            PortSetup setup = DefaultSetup();
+            PortSetup setup = FreshSetup();
             if (!string.IsNullOrEmpty(json))
                 JsonUtility.FromJsonOverwrite(json, setup);
 
@@ -115,6 +134,9 @@ namespace SS3D.Systems.Atmospherics.Pipes
         public override void OnStartServer()
         {
             base.OnStartServer();
+            if (!StartsOn)
+                _enabled.Value = false;
+
             Initialize();
             SubSystems.GetOrNull<AtmosSubSystem>()?.RegisterPort(this);
             RefreshAnimatorAuthorityState();
@@ -140,6 +162,26 @@ namespace SS3D.Systems.Atmospherics.Pipes
         {
             _enabled.Value = !_enabled.Value;
             RefreshAnimatorAuthorityState();
+        }
+
+        /// <summary>
+        /// Server: the hand switch. Flips the device for someone whose ID carries Engineering access, else beeps the
+        /// panel's denied beep. False when refused.
+        /// </summary>
+        [Server]
+        public bool ServerTrySwitch(GameObject actor)
+        {
+            if (!SubSystems.TryGet(out IdAccessSubSystem idAccess)
+                || !idAccess.CheckAccess(actor, new AccessMask(AccessLevel.Engineering), GetComponent<IAuthLogDevice>()).Passed)
+            {
+                if (SubSystems.TryGet(out AudioSubSystem audio))
+                    audio.PlayAudioSource(AudioType.Sfx, DeniedBeepClip, transform.position, null, false, 0.5f, 1f, 1f, 10f);
+
+                return false;
+            }
+
+            ServerSetEnabled(!_enabled.Value);
+            return true;
         }
 
         [Server]
@@ -445,6 +487,13 @@ namespace SS3D.Systems.Atmospherics.Pipes
                 return;
 
             ApplyDeviceSpecificAnimatorState(flowing);
+        }
+
+        private PortSetup FreshSetup()
+        {
+            PortSetup setup = DefaultSetup();
+            setup.enabled = StartsOn;
+            return setup;
         }
 
         protected virtual void ApplyEnabledVisual(bool enabled)

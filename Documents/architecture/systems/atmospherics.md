@@ -35,7 +35,7 @@ Destroyed walls automatically produce wind, because wind is the air speed the ed
 - `Assets/Scripts/SS3D/Systems/Atmospherics/Pipes/AtmosPortRegistry.cs` — registered vent/scrubber/pump port tick list
 - `Assets/Scripts/SS3D/Systems/Atmospherics/Pipes/AtmosAreaPortIndex.cs` — `areaId → vents/scrubbers`; dirty on register/unregister + area reflood
 - `Assets/Scripts/SS3D/Systems/Atmospherics/Pipes/GasPipeNetworkRegistry.cs` — pipe networks; `TopologyVersion` invalidates port caches
-- `Assets/Scripts/SS3D/Systems/Atmospherics/Pipes/AtmosPortControllerBase.cs` — vent/scrubber tick + cached network resolve
+- `Assets/Scripts/SS3D/Systems/Atmospherics/Pipes/AtmosPortControllerBase.cs` — vent/scrubber tick + cached network resolve; `StartsOn` (false on pumps, filters, mixers and injectors; a valve's prefab flag) sets a fresh device's on/off and the setup default a saved map compares against; `HasHandSwitch` adds `AtmosHandSwitchInteraction`, the Engineering-gated on/off verb beside the panel (`ServerTrySwitch`)
 - `Assets/Scripts/SS3D/Systems/Atmospherics/Pipes/AtmosDevicePipeResolver.cs` — which lines each device attaches to; Map Check reads the same `PipeLayers`
 - `Assets/Scripts/SS3D/Systems/Atmospherics/Pipes/AtmosGasMarkers.cs` — puts a map's [gas markers](map-editor-creative-hooks.md) into the sim: line fills after `RebuildAll`, room air once cells exist, sources every tick
 - `Assets/Scripts/SS3D/Systems/Atmospherics/Pipes/AtmosGasMix.cs` — a mix as relative amounts indexed by gas id

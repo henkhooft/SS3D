@@ -93,6 +93,7 @@ namespace SS3D.Tests
             AtmosPumpController airPump = DeviceAt<AtmosPumpController>(AirPump);
             Assert.AreEqual(supply, NetworkOf(airPump), "The air pump's outlet is Supply");
             Assert.IsTrue(airPump.InletJoined && airPump.OutletJoined, "Both port caps show");
+            Assert.IsTrue(airPump.GetState(), "The mapped air pump runs, though a fresh pump starts off");
             Assert.AreEqual(AtmosPortConstants.PumpDefaultTargetKpa, airPump.TargetOutletPressureKpa, "A pump starts modest, for atmos to raise");
             Assert.AreNotEqual(supply, NetworkOf(DeviceAt<ScrubberController>(Intake)), "The pump parts the intake from Supply");
 

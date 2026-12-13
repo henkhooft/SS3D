@@ -121,6 +121,10 @@ namespace SS3D.Systems.Atmospherics.Pipes
             public int targetLitresPerSecond = AtmosPortConstants.VolumePumpDefaultLitresPerSecond;
         }
 
+        protected override bool StartsOn => false;
+
+        protected override bool HasHandSwitch => true;
+
         protected override PortSetup DefaultSetup() => new PumpSetup();
 
         protected override PortSetup CurrentSetup() => new PumpSetup

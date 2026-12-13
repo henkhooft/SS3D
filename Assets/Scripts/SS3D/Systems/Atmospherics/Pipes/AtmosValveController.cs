@@ -33,14 +33,8 @@ namespace SS3D.Systems.Atmospherics.Pipes
 
         public bool IsOpen => IsEnabled;
 
-        public override void OnStartServer()
-        {
-            base.OnStartServer();
-            ServerSetEnabled(_startsOpen);
-        }
-
         /// <summary>Open or closed is the valve's whole setup; the prefab says which it starts as.</summary>
-        protected override PortSetup DefaultSetup() => new() { enabled = _startsOpen };
+        protected override bool StartsOn => _startsOpen;
 
         public override IInteraction[] CreateTargetInteractions(InteractionEvent interactionEvent)
         {
