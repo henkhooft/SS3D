@@ -81,6 +81,15 @@ afterward.
    `*_BurstDebugInformation_DoNotShip` is stripped from every zip. Tag `vX.Y.Z` (manual release, at the built commit), `develop-nightly`
    (schedule) or `develop-<tag_suffix>`. Numbered `vX.Y.Z` releases (0.x included) are stable
 and become GitHub's Latest; nightlies and `develop-*` cuts are prereleases.
+7. **Discord patch notes** — after a numbered release, calls `discord-patch-notes.yml`, which runs
+   [`Tools/ci/discord_patch_notes.py`](../../Tools/ci/discord_patch_notes.py). For a patch tag (`vX.Y.Z`, Z > 0) it
+   posts one embed to the Discord changelog channel: the PRs from GitHub's generated "What's Changed", a link to the
+   release, and the non-bot authors. The post is silent (`SUPPRESS_NOTIFICATIONS`, no mentions) and, as a webhook
+   message, is not crossposted to servers following the channel. Minor and major tags are skipped: they keep the
+   owner's hand-written announcement with a ping, which rolls up the patches. The webhook URL is the repo secret
+   `DISCORD_CHANGELOG_WEBHOOK`; without it the job warns and passes. Dispatch `discord-patch-notes.yml` with a `tag`
+   (and `dry_run` to print instead) to re-post or backfill. It must be called from this workflow, not triggered
+   `on: release`, because a release created with `GITHUB_TOKEN` fires no workflow events.
 
 ### Windows release updates
 

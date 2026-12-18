@@ -1,0 +1,45 @@
+# Silent Discord note for a patch release (vX.Y.Z, Z > 0) in the changelog channel: the PRs from the release's
+# generated "What's Changed", no ping, not crossposted. Minor/major releases keep their hand-written announcement.
+# develop-release.yml calls this after it publishes a numbered release (a release made with GITHUB_TOKEN does not
+# fire `release` events, so an on: release trigger would never run). Dispatch it by hand to re-post or backfill a tag.
+# Needs the repo secret DISCORD_CHANGELOG_WEBHOOK (channel settings → Integrations → Webhooks); without it the job
+# warns and passes. See Documents/architecture/2026-07_ci-develop-release-pipeline.md.
+#
+# Run locally:
+#   python3 -I -B Tools/ci/discord_patch_notes.py --repo RE-SS3D/SS3D --tag v0.26.1 --dry-run
+#   python3 -I -B Tools/ci/test_discord_patch_notes.py
+name: Discord patch notes
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to post, e.g. v0.26.1 (minor/major tags are skipped)
+        type: string
+        required: true
+      dry_run:
+        description: Print the message in the log instead of posting it
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  post:
+    name: Post patch notes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          sparse-checkout: Tools/ci
+      - name: Post to Discord
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_CHANGELOG_WEBHOOK }}
+          GITHUB_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: python3 -I -B Tools/ci/discord_patch_notes.py --repo "$GITHUB_REPOSITORY" --tag "$TAG" $DRY_RUN

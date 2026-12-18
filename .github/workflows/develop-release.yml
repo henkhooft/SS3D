@@ -684,3 +684,13 @@ jobs:
           files: ${{ steps.stage.outputs.files }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
+
+  discord-patch-notes:
+    name: Discord patch notes
+    needs: [prepare, release]
+    # Numbered releases only; the script itself skips minor/major tags (they get a hand-written announcement).
+    if: ${{ needs.release.result == 'success' && needs.prepare.outputs.versioned == 'true' }}
+    uses: ./.github/workflows/discord-patch-notes.yml
+    with:
+      tag: ${{ needs.prepare.outputs.release_tag }}
+    secrets: inherit

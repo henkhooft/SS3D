@@ -20,6 +20,7 @@ set up lives in the linked doc.
 | **GitHub Releases on this repository** | Where players' updaters and the in-game release banner look (`SS3D.Utils.ProjectRepository`, [Tools/updater/README.md](../../Tools/updater/README.md)) | Maintainers, via `develop-release.yml` | Players stay on their installed build; the updater reports no newer release. |
 | **ss3d.space** | Project website; its download link points at this repository's releases page | Central team | Players find releases through GitHub instead. |
 | **Discord** | Community, playtest announcements ([milestones](../milestones/INDEX.md)) | Central team | Playtests have no announcement channel. |
+| **`DISCORD_CHANGELOG_WEBHOOK` secret** | Webhook for the changelog channel; `discord-patch-notes.yml` posts a silent note per patch release ([pipeline](2026-07_ci-develop-release-pipeline.md)) | Maintainer | Patch releases go unmentioned on Discord; the job warns and the release still ships. |
 
 ## Keeping the runner safe
 
