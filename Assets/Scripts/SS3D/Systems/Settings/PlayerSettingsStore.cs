@@ -31,7 +31,7 @@ namespace SS3D.Systems.Settings
         /// </summary>
         public PlayerSettings Load()
         {
-            if (!File.Exists(_path)) return new PlayerSettings();
+            if (!File.Exists(_path)) return FirstRun();
             try
             {
                 string json = File.ReadAllText(_path);
@@ -48,6 +48,14 @@ namespace SS3D.Systems.Settings
                 Debug.LogWarning($"[Settings] Could not read player settings at {_path}; using defaults: {exception.Message}");
                 return new PlayerSettings();
             }
+        }
+
+        /// <summary>Defaults for a player with no settings file yet, tuned for the device when it is a Steam Deck.</summary>
+        private static PlayerSettings FirstRun()
+        {
+            PlayerSettings settings = new();
+            if (HandheldDefaults.IsSteamDeck()) HandheldDefaults.ApplySteamDeck(settings.Display);
+            return settings;
         }
 
         private void BackUpUnreadableFile()
