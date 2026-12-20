@@ -56,8 +56,8 @@ namespace SS3D.Systems.Supermatter.Editor
             Mesh mesh = ImportedItemPrefab.BakeMesh(GeigerArt + GeigerName + ".fbx", GeigerName, GeigerArt + GeigerName + "Mesh.asset", true,
                 out _, out Material[] source);
             bool existed = DB.LoadAssetAtPath<GameObject>(GeigerPath) != null;
-            ObjectAssetReference reference = ImportedItemPrefab.EnsurePrefab(MedicalItemPrefabSetup.HealthScannerPath, GeigerPath, GeigerName);
-            Quaternion gripRotation = DB.LoadAssetAtPath<GameObject>(MedicalItemPrefabSetup.HealthScannerPath)
+            ObjectAssetReference reference = ImportedItemPrefab.EnsurePrefab(ItemTemplatePaths.HealthScanner, GeigerPath, GeigerName);
+            Quaternion gripRotation = DB.LoadAssetAtPath<GameObject>(ItemTemplatePaths.HealthScanner)
                 .GetComponent<Item>().AttachmentPoint.localRotation;
             GameObject root = PrefabUtility.LoadPrefabContents(GeigerPath);
             try

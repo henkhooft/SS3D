@@ -35,7 +35,7 @@ namespace EditorTests
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
                 GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-                if (prefab == null || prefab.GetComponent<Item>() == null || known.Contains(path))
+                if (prefab == null || prefab.GetComponent<Item>() == null || known.Contains(path) || ItemDefinition.IsDefined(path))
                 {
                     continue;
                 }
@@ -60,7 +60,7 @@ namespace EditorTests
                 }
             }
 
-            Assert.IsEmpty(missing, "Item prefabs with no size/weight entry. Add them to ItemSizeWeightTable (or Exempt), or stop overriding the base values on a variant:\n" + string.Join("\n", missing));
+            Assert.IsEmpty(missing, "Item prefabs with no size/weight entry or item definition. Add them to ItemSizeWeightTable (or Exempt), or stop overriding the base values on a variant:\n" + string.Join("\n", missing));
         }
 
         [Test]

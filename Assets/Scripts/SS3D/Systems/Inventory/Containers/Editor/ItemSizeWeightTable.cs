@@ -7,7 +7,8 @@ using UnityEngine;
 namespace SS3D.Systems.Inventory.Containers.Editor
 {
     /// <summary>
-    /// Single source of truth for item size tier and weight (plans/item-size-weight-balance.plan.md).
+    /// Single source of truth for item size tier and weight (plans/item-size-weight-balance.plan.md), except for an item
+    /// with an <see cref="ItemDefinition"/>, whose definition owns both (Phase M; the table must not list it).
     /// Edit this table, not the prefabs: <see cref="ItemSizeWeightRecipe"/> reapplies it on every run
     /// and <c>ItemSizeWeightTableTests</c> fails when a prefab drifts. Weight is roughly kilograms,
     /// always a multiple of 0.1 (the storage panel shows one decimal), and is per unit for stacks.
@@ -70,7 +71,6 @@ namespace SS3D.Systems.Inventory.Containers.Editor
             new("Consumable/Chemical/Medications/BrutePatch", SizeClass.Tiny, 0.1f),
             new("Consumable/Chemical/Medications/BurnPatch", SizeClass.Tiny, 0.1f),
             new("Consumable/Chemical/Medications/MedicalPatch", SizeClass.Tiny, 0.1f),
-            new("Consumable/Chemical/Medications/Gauze", SizeClass.Tiny, 0.1f),
             new("Consumable/Food/General/Snacks/DonkPocket", SizeClass.Tiny, 0.2f),
             // /tg/: grown produce is small, the peel tiny (code/modules/hydroponics/grown/banana.dm).
             new("Consumable/Food/General/Fruit/Banana", SizeClass.Small, 0.2f),
@@ -143,7 +143,6 @@ namespace SS3D.Systems.Inventory.Containers.Editor
             new("Cosmetic/Debris/AshPile", SizeClass.Small, 0.1f),
             new("Functional/Tools/Medical/Dropper", SizeClass.Tiny, 0.1f),
             new("Functional/Tools/Medical/HealthScanner", SizeClass.Small, 0.4f),
-            new("Functional/Tools/Medical/PortableDefibrillator", SizeClass.Normal, 2.0f),
             new("Functional/Tools/Medical/Syringe", SizeClass.Tiny, 0.1f),
             new("Functional/Tools/Engineering/Wrench", SizeClass.Small, 0.5f),
             new("Functional/Tools/Engineering/Welder", SizeClass.Small, 0.5f),

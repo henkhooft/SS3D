@@ -72,7 +72,6 @@ namespace SS3D.Systems.Audio.Editor
             { "SecurityPistol", ItemCollisionMaterial.Metal },
             { "Flamethrower", ItemCollisionMaterial.Metal },
             { "StunBaton", ItemCollisionMaterial.Metal },
-            { "PortableDefibrillator", ItemCollisionMaterial.Plastic },
             { "Capacitor", ItemCollisionMaterial.Metal },
             { "MatterBin", ItemCollisionMaterial.Metal },
             { "MicroLaser", ItemCollisionMaterial.Metal },
@@ -201,7 +200,7 @@ namespace SS3D.Systems.Audio.Editor
         private static readonly HashSet<string> SilentItems = new()
         {
             "Backpack", "BrutePatch", "BurnPatch", "DonkPocket", "Doodad", "GloveInsulated", "JumpsuitGrey",
-            "MedicalPatch", "Gauze", "Poster", "ShoeHiTops", "ShoeJackboots", "SyndicateHardsuit", "SyndicateHardsuitHelmet",
+            "MedicalPatch", "Poster", "ShoeHiTops", "ShoeJackboots", "SyndicateHardsuit", "SyndicateHardsuitHelmet",
             "Toolbelt", "MedicalBelt", "TruckerCap",
             // Job clothing (ClothingImportSetup); its hard hats, helmets and glasses are Plastic above.
             "ArmorVestSecurity", "ArmorVestSyndicate", "BackpackCommand", "BackpackMedical", "BackpackSecurity", "CapCaptain",
@@ -276,7 +275,7 @@ namespace SS3D.Systems.Audio.Editor
             int updated = 0;
             foreach (string path in FindItemPrefabs())
             {
-                if (Materials.TryGetValue(Path.GetFileNameWithoutExtension(path), out ItemCollisionMaterial material)
+                if (!ItemDefinition.IsDefined(path) && Materials.TryGetValue(Path.GetFileNameWithoutExtension(path), out ItemCollisionMaterial material)
                     && SetMaterial(path, material))
                 {
                     updated++;
@@ -360,6 +359,18 @@ namespace SS3D.Systems.Audio.Editor
             var drift = new List<string>();
             foreach (string path in FindItemPrefabs())
             {
+                if (ItemDefinition.IsDefined(path))
+                {
+                    // Its definition owns the sound; listing it here too is drift.
+                    string name = Path.GetFileNameWithoutExtension(path);
+                    if (Materials.ContainsKey(name) || SilentItems.Contains(name))
+                    {
+                        drift.Add($"{name} has an item definition; remove it from {nameof(AudioContentPrefabRecipes)}");
+                    }
+
+                    continue;
+                }
+
                 GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
                 NoisyCollision noisy = prefab.GetComponent<NoisyCollision>();
                 string listedAs = FindListedName(prefab);

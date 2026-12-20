@@ -20,7 +20,7 @@ namespace SS3D.Systems.Inventory.Containers.Editor
         public const string Name = "Pinpointer";
         public const string PrefabPath = "Assets/Content/WorldObjects/Items/Functional/Tools/Generic/Pinpointer.prefab";
 
-        private const string Template = MedicalItemPrefabSetup.HealthScannerPath;
+        private const string Template = ItemTemplatePaths.HealthScanner;
         private const string Art = "Assets/Art/Models/Items/Functional/Tools/Generic/";
         private const string ExaminePath = "Assets/Content/Data/Examine/String/Items/Functional/Tools/Generic/Pinpointer.asset";
 

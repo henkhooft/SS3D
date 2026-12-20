@@ -17,7 +17,7 @@ namespace SS3D.Systems.Inventory.Containers.Editor
             int updated = 0;
             foreach (ItemSizeWeightTable.Entry entry in ItemSizeWeightTable.Entries)
             {
-                if (ApplyItem(entry))
+                if (!ItemDefinition.IsDefined(entry.PrefabPath) && ApplyItem(entry))
                 {
                     updated++;
                 }

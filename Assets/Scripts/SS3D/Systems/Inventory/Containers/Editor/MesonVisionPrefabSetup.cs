@@ -93,7 +93,7 @@ namespace SS3D.Systems.Inventory.Containers.Editor
         {
             Mesh mesh = ImportedItemPrefab.BakeMesh(Art + Name + ".fbx", Name, Art + Name + "Mesh.asset", true,
                 out _, out Material[] source);
-            string template = MedicalItemPrefabSetup.HealthScannerPath;
+            string template = ItemTemplatePaths.HealthScanner;
             bool existed = DB.LoadAssetAtPath<GameObject>(PrefabPath) != null;
             ObjectAssetReference reference = ImportedItemPrefab.EnsurePrefab(template, PrefabPath, Name);
             Quaternion gripRotation = DB.LoadAssetAtPath<GameObject>(template).GetComponent<Item>().AttachmentPoint.localRotation;
