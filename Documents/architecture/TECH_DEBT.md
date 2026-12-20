@@ -850,8 +850,8 @@ script deleted. Removes about 13–15k lines and the per-item central edits.
 
 **Progress (2026-12-20):** M1 and M2's core landed: `ItemDefinition`, `ItemContentBuilder` (real variants, declared
 fields only, a rerun writes nothing), `ContentRegistrySync`, and `PrefabRebase` for moving copied prefabs onto definitions
-(same GUID, FishNet slot and resolved content). Gauze and the portable defibrillator moved and `MedicalItemPrefabSetup` is
-deleted; `ItemSizeWeightTable` and `AudioContentPrefabRecipes` skip defined items. The other recipes move item by item.
+(same GUID, FishNet slot and resolved content). Gauze, the defibrillator, the pinpointer, the banana and peel and the medical belt moved; `MedicalItemPrefabSetup`,
+`PinpointerPrefabSetup`, `BananaPrefabSetup` and `MedicalBeltPrefabSetup` are deleted; `ItemSizeWeightTable` and `AudioContentPrefabRecipes` skip defined items. The other recipes move item by item.
 
 ### 1.45 The UI has no single design system
 

@@ -20,7 +20,7 @@ namespace SS3D.Systems.Inventory.Containers.Editor.Content
     {
         /// <summary>Writes the definition beside <paramref name="prefabPath"/>, replacing one that is there.</summary>
         public static ItemDefinition Capture(string prefabPath, string basePrefabPath, string modelPath, string meshName,
-            string mapEditorFolder, bool centreMesh = true)
+            string mapEditorFolder, bool centreMesh = true, string visualChild = "")
         {
             GameObject prefab = DB.LoadAssetAtPath<GameObject>(prefabPath);
             GameObject basePrefab = DB.LoadAssetAtPath<GameObject>(basePrefabPath);
@@ -57,6 +57,9 @@ namespace SS3D.Systems.Inventory.Containers.Editor.Content
             serialized.FindProperty("_displayName").stringValue = item.Name;
             serialized.FindProperty("_examine").objectReferenceValue = examine;
             serialized.FindProperty("_examineKey").stringValue = key;
+            string examineName = table != null ? table.GetEntry(key + ".name")?.Value ?? "" : "";
+            serialized.FindProperty("_examineName").stringValue = examineName == item.Name ? "" : examineName;
+            serialized.FindProperty("_visualChild").stringValue = visualChild ?? "";
             serialized.FindProperty("_examineDescription").stringValue = table != null ? table.GetEntry(key + ".desc")?.Value ?? "" : "";
             serialized.FindProperty("_size").enumValueIndex = (int)item.SizeClass;
             serialized.FindProperty("_weight").floatValue = new SerializedObject(item).FindProperty("_weight").floatValue;

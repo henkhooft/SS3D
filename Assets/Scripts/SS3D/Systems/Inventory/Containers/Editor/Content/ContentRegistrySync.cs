@@ -53,9 +53,9 @@ namespace SS3D.Systems.Inventory.Containers.Editor.Content
 
             string nameKey = definition.ExamineKey + ".name";
             string descriptionKey = definition.ExamineKey + ".desc";
-            if (table.GetEntry(nameKey)?.Value != definition.DisplayName || table.GetEntry(descriptionKey)?.Value != definition.ExamineDescription)
+            if (table.GetEntry(nameKey)?.Value != definition.ExamineName || table.GetEntry(descriptionKey)?.Value != definition.ExamineDescription)
             {
-                table.AddEntry(nameKey, definition.DisplayName);
+                table.AddEntry(nameKey, definition.ExamineName);
                 table.AddEntry(descriptionKey, definition.ExamineDescription);
                 EditorUtility.SetDirty(table);
                 EditorUtility.SetDirty(table.SharedData);

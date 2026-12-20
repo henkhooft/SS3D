@@ -55,7 +55,8 @@ namespace SS3D.Systems.Inventory.Containers.Editor.Content
             if (definition.Model != null)
             {
                 string modelPath = DB.GetAssetPath(definition.Model);
-                string meshPath = System.IO.Path.GetDirectoryName(modelPath).Replace('\\', '/') + "/" + definition.MeshName + "Mesh.asset";
+                string meshPath = System.IO.Path.GetDirectoryName(modelPath).Replace('\\', '/') + "/"
+                    + System.IO.Path.GetFileNameWithoutExtension(prefabPath) + "Mesh.asset";
                 mesh = ImportedItemPrefab.BakeMesh(modelPath, definition.MeshName, meshPath, definition.CentreMesh, out _,
                     out Material[] sourceMaterials);
                 materials = ImportedItemPrefab.PaletteMaterials(sourceMaterials);
@@ -67,7 +68,7 @@ namespace SS3D.Systems.Inventory.Containers.Editor.Content
             {
                 if (mesh != null)
                 {
-                    ApplyVisual(root, mesh, materials, definition.KeepChildren);
+                    ApplyVisual(root, mesh, materials, definition.KeepChildren, definition.VisualChild);
                 }
 
                 ApplyItem(root, reference, definition);
@@ -129,25 +130,40 @@ namespace SS3D.Systems.Inventory.Containers.Editor.Content
         /// children (all but the kept ones) and its other colliders go; children and colliders the variant added are the
         /// variant's and stay. Everything is updated in place, so a rerun writes nothing new.
         /// </summary>
-        private static void ApplyVisual(GameObject root, Mesh mesh, Material[] materials, string[] keep)
+        private static void ApplyVisual(GameObject root, Mesh mesh, Material[] materials, string[] keep, string visualChild)
         {
             foreach (Transform child in root.transform.Cast<Transform>().ToArray())
             {
-                if (!keep.Contains(child.name) && FromBase(child.gameObject))
+                if (!keep.Contains(child.name) && child.name != visualChild && FromBase(child.gameObject))
                 {
                     Object.DestroyImmediate(child.gameObject);
                 }
             }
 
-            if (!root.TryGetComponent(out MeshFilter filter))
+            GameObject drawer = root;
+            if (!string.IsNullOrEmpty(visualChild))
             {
-                filter = root.AddComponent<MeshFilter>();
+                drawer = ImportedItemPrefab.EnsureChild(root, visualChild).gameObject;
+                if (root.TryGetComponent(out MeshRenderer rootRenderer))
+                {
+                    Object.DestroyImmediate(rootRenderer);
+                }
+
+                if (root.TryGetComponent(out MeshFilter rootFilter))
+                {
+                    Object.DestroyImmediate(rootFilter);
+                }
+            }
+
+            if (!drawer.TryGetComponent(out MeshFilter filter))
+            {
+                filter = drawer.AddComponent<MeshFilter>();
             }
 
             filter.sharedMesh = mesh;
-            if (!root.TryGetComponent(out MeshRenderer renderer))
+            if (!drawer.TryGetComponent(out MeshRenderer renderer))
             {
-                renderer = root.AddComponent<MeshRenderer>();
+                renderer = drawer.AddComponent<MeshRenderer>();
             }
 
             renderer.sharedMaterials = materials;

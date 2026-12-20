@@ -73,8 +73,6 @@ namespace SS3D.Systems.Inventory.Containers.Editor
             new("Consumable/Chemical/Medications/MedicalPatch", SizeClass.Tiny, 0.1f),
             new("Consumable/Food/General/Snacks/DonkPocket", SizeClass.Tiny, 0.2f),
             // /tg/: grown produce is small, the peel tiny (code/modules/hydroponics/grown/banana.dm).
-            new("Consumable/Food/General/Fruit/Banana", SizeClass.Small, 0.2f),
-            new("Consumable/Food/General/Fruit/BananaPeel", SizeClass.Tiny, 0.1f),
             // /tg/ deadmouse: a tiny item (npcs.md §8).
             new("Consumable/Food/General/Vermin/DeadRatGrey", SizeClass.Tiny, 0.2f),
             new("Consumable/Food/General/Vermin/DeadRatBrown", SizeClass.Tiny, 0.2f),
@@ -136,7 +134,6 @@ namespace SS3D.Systems.Inventory.Containers.Editor
             new("Functional/Tools/Engineering/Wirecutters", SizeClass.Small, 0.3f),
             new("Functional/Tools/Engineering/Multitool", SizeClass.Small, 0.3f),
             new("Functional/Tools/Generic/FlashlightBlue", SizeClass.Small, 0.4f),
-            new("Functional/Tools/Generic/Pinpointer", SizeClass.Small, 0.3f),
             new("Functional/Tools/Engineering/GeigerCounter", SizeClass.Small, 0.4f),
             // /tg/ t_scanner: w_class SMALL, belt slot.
             new("Functional/Tools/Engineering/TRayScanner", SizeClass.Small, 0.3f),
@@ -199,7 +196,6 @@ namespace SS3D.Systems.Inventory.Containers.Editor
             new("Consumable/Chemical/Medications/EpinephrineMedipen", SizeClass.Tiny, 0.1f),
             new("Clothing/Backpack", SizeClass.Bulky, 0.6f),
             new("Clothing/Toolbelt", SizeClass.Bulky, 0.5f),
-            new("Clothing/MedicalBelt", SizeClass.Bulky, 0.5f),
             new("Clothing/JumpsuitGrey", SizeClass.Normal, 1.0f),
             new("Clothing/ShoeHiTops", SizeClass.Normal, 0.8f),
             new("Clothing/ShoeJackboots", SizeClass.Normal, 1.2f),
@@ -293,6 +289,7 @@ namespace SS3D.Systems.Inventory.Containers.Editor
             new("Functional/Storage/Objects/ToolBoxes/ToolboxBlue", 4, 2, SizeClass.Bulky, 12f),
         };
 
+        /// <summary>The item's size and weight: its row, or for a defined item its <see cref="ItemDefinition"/>.</summary>
         public static Entry Get(string path)
         {
             foreach (Entry entry in Entries)
@@ -303,7 +300,13 @@ namespace SS3D.Systems.Inventory.Containers.Editor
                 }
             }
 
-            throw new ArgumentException($"No size/weight entry for '{path}'. Add it to ItemSizeWeightTable.", nameof(path));
+            ItemDefinition definition = UnityEditor.AssetDatabase.LoadAssetAtPath<ItemDefinition>(ItemsRoot + path + ItemDefinition.Suffix);
+            if (definition != null)
+            {
+                return new Entry(path, definition.Size, definition.Weight);
+            }
+
+            throw new ArgumentException($"No size/weight entry or item definition for '{path}'. Add it to ItemSizeWeightTable.", nameof(path));
         }
 
         public static float WeightOf(string path) => Get(path).Weight;

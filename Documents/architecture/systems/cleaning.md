@@ -1,5 +1,5 @@
 > Code paths: Assets/Scripts/SS3D/Systems/Cleaning/, Assets/Scripts/SS3D/Systems/Entities/Humanoid/SlipLaunch.cs
-> Entry points: Mop, Sink, Spillable, BodyWaste, BodySoles, WetFloor, Slippery, SlipLaunch.ServerSlip, JanitorPrefabSetup, BodyWastePrefabSetup, BananaPrefabSetup
+> Entry points: Mop, Sink, Spillable, BodyWaste, BodySoles, WetFloor, Slippery, SlipLaunch.ServerSlip, JanitorPrefabSetup, BodyWastePrefabSetup
 > Status: partial
 > Verified: d28a378c3 — 2026-12-17
 
@@ -44,7 +44,7 @@ What feet do on a dirty floor ([cleaning.md](../../design/cleaning.md) §2, §3)
 - `Systems/Cleaning/Slippery.cs` — stepping on, the slip decision, the squish RPC, the skid, sound and action line
 - `Systems/Cleaning/SquishVisual.cs` — the client squash-and-stretch on a visual child, with the bottom held on the floor
 - `Systems/Entities/Humanoid/SlipLaunch.cs` — `CanSlip`, `ServerSlip`, `PickStyle`, the feet-first launch numbers and their random ranges
-- `Systems/Inventory/Containers/Editor/BananaPrefabSetup.cs` — builds `Banana` and `BananaPeel` from `Tools/export_item_meshes.py` output, on **SS3D → Inventory → Run Content Prefab Recipes**
+- `Banana.item.asset` / `BananaPeel.item.asset` (beside the prefabs) — item definitions built by `ItemContentBuilder` ([inventory](inventory.md)); the peel draws its mesh on a `Visual` child and carries `Slippery` and `SquishVisual` on its variant
 
 (Paths under `Assets/Scripts/SS3D/`.)
 
@@ -56,7 +56,7 @@ What feet do on a dirty floor ([cleaning.md](../../design/cleaning.md) §2, §3)
 - **A better mop:** its capacity is on the `SubstanceContainer`, its ml and seconds a tile on `Mop`.
 - **How long a trail is, how dirty shoes get:** the constants at the top of `Sole`. Print sizes are on `BodySoles` in `Human.prefab`.
 - **A slippery liquid:** set **Slip** on its reagent ([liquids](liquids.md)). No code.
-- **Another slippery item** (soap): add `Slippery` and `SquishVisual` the way `BananaPrefabSetup.WireSlippery` does, with the mesh on a `Visual` child. Tune `_reach` and `_minSlipSpeed` per prefab.
+- **Another slippery item** (soap): give it an item definition with `Visual child` set to `Visual`, then add `Slippery` and `SquishVisual` to the variant once, the way the banana peel has them (`SquishVisual._visual` = the child, `Slippery._squish` = the squish). Tune `_reach` and `_minSlipSpeed` per prefab.
 - **The next step-on effect** (shards that cut) should share one server step-on registry with `Slippery`, rather than copy its per-item poll of `BodySoftContact.Bodies`.
 
 ## Pitfalls

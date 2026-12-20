@@ -25,13 +25,17 @@ namespace SS3D.Systems.Inventory.Items
         [SerializeField]
         private GameObject _model;
 
-        [Tooltip("The mesh in the model to draw; baked to <mesh name>Mesh.asset beside the model.")]
+        [Tooltip("The mesh in the model to draw; baked to <prefab name>Mesh.asset beside the model.")]
         [SerializeField]
         private string _meshName;
 
         [Tooltip("Shift the baked mesh onto its bounds centre.")]
         [SerializeField]
         private bool _centreMesh = true;
+
+        [Tooltip("A child that draws the mesh instead of the root (a peel that squashes without moving the networked root). Empty draws on the root.")]
+        [SerializeField]
+        private string _visualChild;
 
         [Tooltip("Children of the base that survive the visual swap (the grip).")]
         [SerializeField]
@@ -43,6 +47,10 @@ namespace SS3D.Systems.Inventory.Items
         [Tooltip("The examine card; its name and description strings live in the Examine table under the key below.")]
         [SerializeField]
         private ExamineData _examine;
+
+        [Tooltip("The examine card's title. Empty uses the display name.")]
+        [SerializeField]
+        private string _examineName;
 
         [Tooltip("Examine table key prefix: <key>.name and <key>.desc.")]
         [SerializeField]
@@ -78,11 +86,15 @@ namespace SS3D.Systems.Inventory.Items
 
         public bool CentreMesh => _centreMesh;
 
+        public string VisualChild => _visualChild;
+
         public string[] KeepChildren => _keepChildren;
 
         public string DisplayName => _displayName;
 
         public ExamineData Examine => _examine;
+
+        public string ExamineName => string.IsNullOrEmpty(_examineName) ? _displayName : _examineName;
 
         public string ExamineKey => _examineKey;
 
