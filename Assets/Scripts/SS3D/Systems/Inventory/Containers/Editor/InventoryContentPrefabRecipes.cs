@@ -26,6 +26,7 @@ namespace SS3D.Systems.Inventory.Containers.Editor
             int janitor = JanitorPrefabSetup.SetupAll();
             int vessels = VesselPrefabSetup.SetupAll();
             int defined = Content.ItemContentBuilder.BuildAll();
+            int cooler = WaterCoolerPrefabSetup.SetupAll();
             int sizeWeight = ItemSizeWeightRecipe.SetupAll();
             int restPose = ItemRestPoseRecipe.SetupAll();
             int lights = HandheldLightPrefabSetup.SetupAll();
@@ -44,6 +45,7 @@ namespace SS3D.Systems.Inventory.Containers.Editor
                 $"Mop, bucket, galoshes and sink: updated {janitor} prefab(s).\n" +
                 $"Beakers, glass and shaker: updated {vessels} prefab(s).\n" +
                 $"Defined items: built {defined} prefab(s).\n" +
+                $"Water cooler and its jug: updated {cooler} prefab(s).\n" +
                 $"Item size/weight: updated {sizeWeight} prefab(s).\n" +
                 $"Item rest pose: updated {restPose} prefab(s).\n" +
                 $"Handheld lights: updated {lights} prefab(s).\n" +
@@ -67,13 +69,14 @@ namespace SS3D.Systems.Inventory.Containers.Editor
             int janitor = JanitorPrefabSetup.SetupAll();
             int vessels = VesselPrefabSetup.SetupAll();
             int defined = Content.ItemContentBuilder.BuildAll();
+            int cooler = WaterCoolerPrefabSetup.SetupAll();
             int sizeWeight = ItemSizeWeightRecipe.SetupAll();
             int restPose = ItemRestPoseRecipe.SetupAll();
             int lights = HandheldLightPrefabSetup.SetupAll();
             int soot = ClothSootPrefabSetup.SetupAll();
             int stationBound = StationBoundPrefabSetup.SetupAll();
             Debug.Log(
-                $"[InventoryContentPrefabRecipes] Clothing {clothing}; Survival {survival}; Storage {storage}; Lockers {lockers}; FurnitureDrag {furnitureDrag}; Seats {seats}; MesonVision {mesonVision}; Janitor {janitor}; Vessels {vessels}; Defined {defined}; SizeWeight {sizeWeight}; "
+                $"[InventoryContentPrefabRecipes] Clothing {clothing}; Survival {survival}; Storage {storage}; Lockers {lockers}; FurnitureDrag {furnitureDrag}; Seats {seats}; MesonVision {mesonVision}; Janitor {janitor}; Vessels {vessels}; WaterCooler {cooler}; Defined {defined}; SizeWeight {sizeWeight}; "
                 + $"RestPose {restPose}; HandheldLights {lights}; ClothSoot {soot}; StationBound {stationBound}.");
 
             if (UnityEngine.Application.isBatchMode)
