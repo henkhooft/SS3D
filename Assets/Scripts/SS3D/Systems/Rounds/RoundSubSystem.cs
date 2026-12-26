@@ -189,6 +189,12 @@ namespace SS3D.Systems.Rounds
         /// </summary>
         public bool ClockHeld { get; set; }
 
+        /// <summary>Server: the evacuation shuttle is called, so the round's time limit waits (<c>round-end.md</c> §2).</summary>
+        public bool TimeLimitHeld { get; set; }
+
+        /// <summary>Server: the evacuation shuttle has left, so nobody joins or respawns any more (<c>round-end.md</c> §3).</summary>
+        public bool ArrivalsClosed { get; set; }
+
         /// <summary>
         /// Process the round tick until the round ends
         /// </summary>
@@ -215,6 +221,8 @@ namespace SS3D.Systems.Rounds
 
             RoundSeconds = 0;
             ClockHeld = false;
+            TimeLimitHeld = false;
+            ArrivalsClosed = false;
             RoundState = RoundState.Ongoing;
             Log.Information(this, "Round {roundId} started", Logs.ServerOnly, _roundId.Value);
             if (SubSystems.TryGet(out CommsSubSystem comms)) comms.PostOocSystem(OocChannel.Ooc, "The round has started.");
@@ -227,6 +235,9 @@ namespace SS3D.Systems.Rounds
                     continue;
 
                 RoundSeconds++;
+                if (TimeLimitHeld)
+                    continue;
+
                 int secondsLeft = Settings.RoundLengthMinutes * 60 - RoundSeconds;
                 if (secondsLeft <= 0)
                 {

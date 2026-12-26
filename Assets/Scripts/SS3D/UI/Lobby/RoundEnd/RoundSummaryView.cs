@@ -185,8 +185,7 @@ namespace SS3D.UI.Lobby
                 element.Add(Arcade("YOU", "round-end__you"));
             if (showJob)
                 element.Add(Titling(row.Job, "round-end__row-job", "round-end__ellipsis"));
-            element.Add(Arcade(row.Alive ? "ALIVE" : "DEAD", "round-end__row-status",
-                row.Alive ? "round-end__alive" : "round-end__dead"));
+            element.Add(Arcade(row.Status.ToUpperInvariant(), "round-end__row-status", FateClass(row.Kind)));
             return element;
         }
     }

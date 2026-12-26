@@ -413,7 +413,7 @@
 
 .round-end__row-status {
     margin-left: 12px;
-    width: 44px;
+    min-width: 44px;
     flex-shrink: 0;
     -unity-text-align: middle-right;
 }
