@@ -7,7 +7,7 @@ using UnityEngine;
 namespace SS3D.Systems.Inventory.Containers.Editor
 {
     /// <summary>
-    /// Single source of truth for item size tier and weight (plans/item-size-weight-balance.plan.md).
+    /// Single source of truth for item size tier and weight (Documents/archive/plans/item-size-weight-balance.plan.md).
     /// Edit this table, not the prefabs: <see cref="ItemSizeWeightRecipe"/> reapplies it on every run
     /// and <c>ItemSizeWeightTableTests</c> fails when a prefab drifts. Weight is roughly kilograms,
     /// always a multiple of 0.1 (the storage panel shows one decimal), and is per unit for stacks.

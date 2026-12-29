@@ -324,7 +324,7 @@ Items, containers, hands, identification cards (`IDCard`, `PDA`), on-demand stor
 - PlayMode `ContainerDespawnScenarios` (`scenarios:Scenarios`) stores a gas mask and despawns it in one tick, then checks its prefab asset is not frozen, hidden or held.
 - **Outstanding acceptance checklist:** compile in Unity; confirm HUD/storage catalogs resolve; exercise equip/unequip, both hands, panel↔panel and panel↔HUD transfers, nested/world containers and character Search; check carried weight, stamina encumbrance and overdraw oxygen debt in Play Mode.
 - Check pocket/container state across stop/start with a real remote client; headless smoke does not cover that round trip. No passing run is claimed by archiving the implementation plan.
-- Current feature gaps: stack splitting, bulk loot, item footprints, full FDU locks and persistent inventory. Runtime extension paths are above; design scope remains [inventory-storage](../../design/inventory-storage.md).
+- Current feature gaps: stack splitting, bulk loot, item footprints, organ and body-part weights (they wait for surgery), full FDU locks and persistent inventory. Runtime extension paths are above; design scope remains [inventory-storage](../../design/inventory-storage.md).
 
 ## Depends on / Used by
 

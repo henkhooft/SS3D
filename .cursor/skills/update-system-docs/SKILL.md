@@ -95,7 +95,7 @@ Then archive every effort and plan that is now `shipped` or fully completed, per
 
 ## Step 7: Update milestones
 
-If the shipped work advances a slice under [Documents/milestones/](../../../Documents/milestones/)
+If the shipped work advances a slice under [Documents/milestones/](../../../Documents/milestones)
 (see [Documents/SKILL.md](../../../Documents/SKILL.md) Milestones section):
 
 1. Bump that slice’s **Status** (and child effort/plan link) in the owning gate doc

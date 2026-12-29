@@ -8,7 +8,7 @@ using UnityEngine;
 namespace SS3D.Systems.Shuttles.Editor
 {
     /// <summary>
-    /// Builds the prototype's moving grid (Documents/plans/shuttle-grids.plan.md, Phase 1): a flat deck with walls on three
+    /// Builds the prototype's moving grid (Documents/archive/plans/shuttle-grids.plan.md, Phase 1): a flat deck with walls on three
     /// sides, open at the front (+Z), the way it flies. Only mppm:shuttle-grid spawns it. Safe to rerun.
     /// </summary>
     public static class ShuttlePlatformRecipe

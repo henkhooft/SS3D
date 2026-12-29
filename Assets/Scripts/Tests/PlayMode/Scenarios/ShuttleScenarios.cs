@@ -37,7 +37,7 @@ using UnityEngine.TestTools;
 
 namespace SS3D.Tests
 {
-    // Guards: a shuttle built of tiles (Documents/plans/shuttle-grids.plan.md, Phase 2): it is drawn into a dock its hull must turn
+    // Guards: a shuttle built of tiles (Documents/archive/plans/shuttle-grids.plan.md, Phase 2): it is drawn into a dock its hull must turn
     // for, a person walks and a locker is dragged through the open hatch, gas passes it, undocking opens both sides to space,
     // in flight body and item keep their place on the deck while a blast opens the hull and nothing on the station, a
     // limp body comes to rest on the moving deck, one thrown off it keeps the speed it had from it, and foam, a spray, a shell casing, a

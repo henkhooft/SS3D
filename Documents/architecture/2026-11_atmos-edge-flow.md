@@ -2,7 +2,7 @@
 > Touches systems: atmospherics, entities, rendering, networking-session
 > Status: in-progress
 
-**Progress:** All five phases built. Open before this effort ships: Decision 10's 8-client line, which has only been run with one client, the whole-tick peak over 4 ms, and the owner's review of Decisions 12 and 13. Phase 0 pinned fixtures and budgets, phase 1 put edge flow in `ShareGasJob`, phase 2 made it the only transport, phase 3 tuned drain time and felt wind and brought patch traffic under budget, and [phase 4](#phase-4-results) made loose items ride the wind. The consumer smoothing it builds on shipped in henkhooft/SS3D#143. Serves [working-station.md](../milestones/working-station.md) W1 and must hold up in a breach with 8 clients ([playing-together.md](../milestones/playing-together.md) T4). Tests follow the [testing philosophy](2026-11_testing-philosophy.md).
+**Progress:** All five phases are built. Open before it ships: Decision 10's 8-client line (run with one client so far), the whole-tick peak over 4 ms, and the owner's review of Decisions 12 and 13. Serves [working-station.md](../milestones/working-station.md) W1 and [playing-together.md](../milestones/playing-together.md) T4 (a breach with 8 clients).
 
 # Atmos edge flow: pressure-driven wind on the tile grid (Nov 2026)
 

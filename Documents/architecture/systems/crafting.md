@@ -16,7 +16,7 @@ codegen constant in `Assets/Scripts/SS3D/Data/Generated/InteractionIcons.cs`. Su
 ## Start here
 
 - Design (read-only): [Documents/design/crafting.md](../../design/crafting.md) — intended direction
-- Debt close: [TECH_DEBT.md](../TECH_DEBT.md) §6 Resolved / former §1.6
+- Debt close: [TECH_DEBT.md](../TECH_DEBT.md) §1.6 (resolved)
 
 ## Extension points
 

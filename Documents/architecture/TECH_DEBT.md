@@ -1,12 +1,8 @@
 # Technical debt tracker
 
-**Last updated:** 2026-12-23 (checked against the code: §1.42 resolved; §1.5, §1.10, §1.19, §1.34, §1.36, §1.41, §1.46, §4 and the paydown order refreshed)
-
-Re-audited against `f4f13891` (734 commits since `06316a98`, the ~180 bug fixes among them, and the open
-issues). §1.33–§1.39 are new from that audit; §1.9, §1.10, §1.14, §1.15, §1.19–§1.21, §1.24 and §1.31 were
-refreshed. §1.40 (state with no single owner) is from a follow-up audit the same day. Runtime and CI-run results below are prior observations, not new test results.
-
-Re-audited 2026-12-20 against `76939460`, ranking debt by the bugs it causes and the bloat it multiplies rather than by size. About 150 bug fixes since 2026-10-01 were classified by root cause: session leaks (~20), peers computing a rule from their own inputs (~22, new as §1.42), no single owner (~15), start order (~14), duplicated rules that drifted (~20), editor-only code in builds (~10), recipe and catalog drift (~16) and physics-query conventions (~8, new as §1.46). §1.43–§1.45 (interaction ids, content recipes, the UI design system) come from the same audit. Findings marked *verified* were read in code; the rest carry file and line evidence from the audit.
+**Last audited:** 2026-12-23. The 2026-12-20 audit ranks debt by the bugs it causes and the bloat it multiplies, from
+about 150 bug fixes since 2026-10-01 classified by root cause. Findings marked *verified* were read in code; the rest carry
+file and line evidence from the audit. Runtime and CI-run results below are prior observations, not new test results.
 
 This is the project-wide register of architecture problems, code smells, and quality risks that
 threaten long-term viability rather than one-off bugs. It is a cross-cutting **reference** doc, not
@@ -19,8 +15,10 @@ of 40 scattered ones.
 features (those live in [INDEX.md](INDEX.md)'s coverage table) and not gameplay-design gaps (those
 live in each domain's design doc `§Out of scope`).
 
-**Maintaining this doc:** update when a debt item is paid down (move to "Resolved" with the PR/date)
-or when a new structural smell is found during feature work — same trigger as `update-system-docs`.
+**Maintaining this doc:** update when a new structural smell is found during feature work, or when a debt
+item is paid down — same trigger as `update-system-docs`. A paid-down item keeps its heading, so citations
+still resolve, and its body shrinks to one line: **Resolved <date>** by what closed it, plus anything still
+open and where that is tracked. Git keeps the old entry.
 Cite system maps by path + section rather than re-explaining; this doc should stay skimmable, not
 become a second copy of the maps.
 
@@ -46,9 +44,6 @@ Re-ranked 2026-12-20 by the bugs each item causes and the bloat it multiplies; t
    one tool resolver ([§1.39](#139-copied-shapes-in-new-features)), central files ([§1.33](#133-features-extend-through-central-files), Phase C),
    and one UI design system ([§1.45](#145-the-ui-has-no-single-design-system), Phase N).
 4. **What the merge gates still miss** ([§1.10](#110-play-mode--multiplayer-verification-is-optional-in-practice), [§1.35](#135-editor-passes-build-breaks), [§1.36](#136-guardrails-erode-instead-of-holding)): Phases A and B.
-
-Closed since the 2026-12-20 ranking: the other live bugs (Phase J), session scope and start order ([§1.34](#134-no-session-scope-or-start-order-contract), Phase E),
-peers reading the server's values (§1.42, Phase L) and typed interaction ids (§1.43).
 
 Deliberately lower: class size and god classes (§1.9), the assembly split (§1.24, Phase G) and the legacy UI catalogs (§1.4)
 make code harder to read, not behaviour harder to predict, and an agent handles them well when they are scheduled. Hidden
@@ -80,11 +75,11 @@ in-body visuals.
 
 ### 1.2 Collapse/death/ragdoll presentation has no single owner
 
-**Resolved 2026-07-23** — see [§6 Resolved](#6-resolved).
+**Resolved 2026-07-23:** `Ragdoll` owns the replicated `BodyPresentationState` and is its only applier; health writes intent ([body-presentation authority](../archive/architecture/2026-07_body-presentation-authority.md), [entities.md](systems/entities.md)).
 
 ### 1.3 Interaction `Discover` has no contract
 
-**Resolved 2026-07-23** — see [§6 Resolved](#6-resolved).
+**Resolved 2026-07-23** by the [Discover contract](../archive/architecture/2026-07_interaction-discover-contract.md). Pickable ≠ rangeable stays open in [interactions-framework.md](systems/interactions-framework.md) Pitfalls.
 
 ### 1.4 UI asset-catalog pattern copy-pasted three times, no shared infrastructure
 
@@ -136,11 +131,11 @@ windows, Perf) plus the Testing pilots. Validation stays in EditMode and AssetAu
 
 ### 1.6 Crafting is dead code that hasn't been deleted
 
-**Resolved 2026-07-23** — see [§6 Resolved](#6-resolved).
+**Resolved 2026-07-23:** the old crafting code and assets are deleted; new crafting follows [design/crafting.md](../design/crafting.md) ([crafting map](systems/crafting.md)).
 
 ### 1.7 Legacy scene-based subsystem registration coexists with three ad-hoc bootstrap styles
 
-**Resolved 2026-07-23** for gameplay SubSystems — see [§6 Resolved](#6-resolved). Residual UI-host
+**Resolved 2026-07-23** for gameplay SubSystems: `SystemsBootstrap` and `NetworkSystemsHub` own them ([session-world lifecycle](../archive/architecture/2026-07_session-world-lifecycle.md) Phase 3h). Residual UI-host
 `RuntimeInitializeOnLoad` self-bootstraps (UiShell / MainHud / StoragePanel) stay under agent-first
 follow-on **(b)**, not this item.
 
@@ -239,7 +234,7 @@ drop behavior, or a whole Nuke Ops round.
 
 ### 1.11 StyleCop disabled repo-wide with no replacement gate
 
-**Resolved 2026-12-02** — see [§6 Resolved](#6-resolved). Open follow-up (fix the sites, then promote; [contributor-scale debt](2026-12_contributor-scale-debt.md) A4): `UNT0008` (`?.` on Unity objects) has
+**Resolved 2026-12-02** by the [analyzer gate](systems/analyzer-gate.md). Open follow-up (fix the sites, then promote; [contributor-scale debt](2026-12_contributor-scale-debt.md) A4): `UNT0008` (`?.` on Unity objects) has
 321 sites in SS3D code and stays hidden in the rulesets; promote it to Error once they are fixed or suppressed.
 
 ### 1.12 Scene-wide `FindObjectsByType` calls in gameplay code, not just Editor tooling
@@ -336,7 +331,7 @@ until remaining DBs migrate.
 
 ### 1.16 Session/world lifecycle — shipped; optional backoff remains
 
-**Resolved 2026-07-23** — see [§6 Resolved](#6-resolved). Optional reconnect exponential backoff and
+**Resolved 2026-07-23** by the [session-world lifecycle](../archive/architecture/2026-07_session-world-lifecycle.md). Optional reconnect exponential backoff and
 UI-host consolidation remain deferred elsewhere (not reopen criteria for this item).
 
 ### 1.17 Incomplete tile knowledge treated as confirmed open space
@@ -443,7 +438,7 @@ Animator writer (M–L). Scheduled as [contributor-scale debt](2026-12_contribut
 
 ### 1.21 Item holder and visibility are written by many classes — resolved 2026-12-15
 
-See §6.
+**Resolved 2026-12-15** by [contributor-scale debt](2026-12_contributor-scale-debt.md) Phase D: a replicated `Item.Holder`, `ItemLifecycle`, `ItemHolds` and `RendererHiding`, each owner locked by SS3D0009. Still open: Phase D's own follow-ups in that effort; NetworkTransform sync is still toggled on every peer, not server-only (D-21); `HumanHandLeft` isn't severed with its arm.
 
 ### 1.22 Map Editor trusts the client's partial map and assumes every command succeeded
 
@@ -462,7 +457,7 @@ See §6.
 
 ### 1.23 World-simulation suspension — resolved 2026-11-10
 
-See §6.
+**Resolved 2026-11-10** by tech-debt P2.2: `Core/WorldSimSuspension` is one ref-counted scope (`WorldSimSuspensionTests`); opening the Map Editor takes none.
 
 ### 1.24 `SS3D.Systems` is one tangled assembly
 
@@ -506,19 +501,19 @@ in the November Phase 8.
 
 ### 1.25 `SubSystems` registry lifecycle bugs and `Get` misuse — resolved 2026-11-10
 
-See §6.
+**Resolved 2026-11-10** by tech-debt P2.3 (`SubSystemsRegistryTests`). An expected miss uses `TryGet` or `GetOrNull<T>()` ([core-subsystems.md](systems/core-subsystems.md) Pitfalls).
 
 ### 1.26 `com.unity.entities` installed for one unused World — resolved 2026-11-11
 
-See §6.
+**Resolved 2026-11-11** by tech-debt P3.1: the package and `AtmosWorld` are gone; the Burst jobs live in `SS3D.Atmospherics.Jobs`.
 
 ### 1.27 Tick-driven systems share no clock — resolved 2026-11-11
 
-See §6.
+**Resolved 2026-11-11** by tech-debt P6.1: `SS3D.Core.SimulationClock` feeds named fixed-rate channels from FishNet's tick (`SimulationClockTests`).
 
 ### 1.28 Persistence contributors deserialized by a central switch — resolved 2026-11-11
 
-See §6.
+**Resolved 2026-11-11** by tech-debt P6.3: each `IPersistenceContributor` reads its own payload. The Persistence↔Tile folder cycle stays under [§1.24](#124-ss3dsystems-is-one-tangled-assembly).
 
 ### 1.29 UI widget and host duplication
 
@@ -544,7 +539,7 @@ See §6.
 
 ### 1.30 `HumanoidPredictedMovement` disabled but maintained — resolved 2026-11-11
 
-See §6.
+**Resolved 2026-11-11** by tech-debt P3.2 and P3.5: deleted; `HumanoidLivingController` is the only movement path.
 
 ### 1.31 Every container's contents replicate to every client
 
@@ -558,7 +553,7 @@ included). None of the ~160 SyncTypes from the FishNet 4 port uses `SyncTypeSett
 
 ### 1.32 Recipes copy FishNet's behaviour-list rebuild — resolved 2026-12-03
 
-See §6.
+**Resolved 2026-12-03** by the FishNet 4 port ([body network state](../archive/architecture/2026-12_body-network-state.md) Phase 3), which lists a NetworkObject's behaviours at runtime.
 
 
 ### 1.33 Features extend through central files
@@ -779,11 +774,11 @@ health. What is left:
 
 ### 1.42 Peers compute rules from their own inputs — resolved 2026-12-21
 
-See [§6 Resolved](#6-resolved). No check finds a new rule of this kind; review does.
+**Resolved 2026-12-21** by [contributor-scale debt](2026-12_contributor-scale-debt.md) Phase L (#1949): the rule "the server derives it, peers read it" is in the [networking map](systems/networking-session.md), SS3D0012 keeps FishNet's `[Server]`/`[Client]` attributes out, and `mppm:peer-parity` compares a remote client with the server. No check finds a new rule of this kind; review does.
 
 ### 1.43 Interactions are identified by name strings — resolved 2026-12-20
 
-See §6.
+**Resolved 2026-12-20** by [contributor-scale debt](2026-12_contributor-scale-debt.md) I7: `IInteraction.Id` is a typed `InteractionId` sent as a hash, and `IInteraction.Clip` declares the gesture (`InteractionIdUniquenessTests`).
 
 ### 1.44 Content recipes are both generator and source of truth
 
@@ -940,200 +935,3 @@ a hover target ([combat.md](systems/combat.md)). Examine's hover name tooltip us
 2026-11 revision of [examine.md](../design/examine.md) §4 made it the design. Listed
 here only so this doc doesn't accidentally get read as "these are bugs" — they are direction calls,
 not quality problems.
-
----
-
-## 6. Resolved
-
-*(Move items here with the PR/commit that closed them, so the register shows real progress rather
-than only growing. Keep a one-line stub under the old §1.x number so external citations still resolve.)*
-
-### 1.2 Body presentation authority — 2026-07-23
-
-`Ragdoll` owns replicated `BodyPresentationState` (`Locomotion` / `Collapsed` / `Dead`) and is the
-sole applier. Health writes intent via `BodyPresentationIntent`; dual death/unconscious reinforce
-RPCs removed. Movement / bridge / orchestrator read `Presentation`.
-
-- **Closed by:** this session's body-presentation refactor (TECH_DEBT 1.2 plan).
-- **Not in this close:** ghost/mind-swap redesign; collapse animation content; prefab strip.
-- Related: [2026-07_body-presentation-authority.md](../archive/architecture/2026-07_body-presentation-authority.md), [health.md](systems/health.md), [entities.md](systems/entities.md)
-
-### 1.3 Interaction Discover contract — 2026-07-23
-
-Discover semantics locked: candidates vs `FilterAndSort` viability; `InteractionEntry.IsSourceOnly` /
-`SourceOnly()` for Drop; `InteractionEvent.HasPoint` replaces zero-point sentinel; source discovery
-receives hit `context`. Pickable≠rangeable (missing wall-mount colliders) remains open under the
-framework map.
-
-- **Closed by:** `0499ab7cd` on `cursor/interaction-discover-contract` ([2026-07_interaction-discover-contract.md](../archive/architecture/2026-07_interaction-discover-contract.md)).
-- **Not in this close:** forcing one extension gate style; wall-mount colliders (pickable≠rangeable).
-- Related: [interactions-framework.md](systems/interactions-framework.md), [interactions-runtime.md](systems/interactions-runtime.md)
-
-### 1.6 Crafting dead-code purge — 2026-07-23
-
-Obsolete `CraftingSubSystem`, hand/tool `Craft`, `GirderCraftable`/`RecipeIngredient`, crafting menu
-uGUI, recipe assets, `CraftingRecipes` database/Addressables group, and generated recipe refs removed.
-Empty-hand outline pollution from `OpenCraftingMenu` discovery is gone with the extension.
-
-- **Closed by:** this session's crafting deletion (TECH_DEBT 1.6 plan).
-- **Not in this close:** future freeform crafting per [design/crafting.md](../design/crafting.md);
-  optional leftover `InteractionIcons.Crafting` sprite/codegen entry (lookup never used that id).
-- Related: [crafting.md](systems/crafting.md), [interactions-framework.md](systems/interactions-framework.md)
-
-### 1.7 Legacy scene-based subsystem registration (gameplay) — 2026-07-23
-
-Gameplay SubSystems are code-owned: `SystemsBootstrap` (DDOL process-wide) + `NetworkSystemsHub`
-(Online spawn). Boot/Game no longer place per-system SubSystem GameObjects
-([2026-07_session-world-lifecycle.md](../archive/architecture/2026-07_session-world-lifecycle.md) Phase 3h).
-
-- **Closed by:** `b74f47123` (Phase 3h hub + scene strip); post-ship hardening `ab79afee2` (ServerMeta
-  boot ownership), `b57f3974e` (PlayerCamera lazy resolve); smoke hardening (Selection/Armed
-  `TryGet`, Disconnecting suppress).
-- **Not in this close:** UiShell / MainHud / StoragePanel `RuntimeInitializeOnLoad` — agent-first
-  follow-on **(b)**. Also residual: content-prefab `SubSystem`s (PlayerCamera / Radial / Armed /
-  MapEditor) that still register when Game loads before hub Online — consumers use `TryGet` until
-  those move to bootstrap/hub ([2026-07_session-world-lifecycle.md](../archive/architecture/2026-07_session-world-lifecycle.md)).
-- Related: [core-subsystems.md](systems/core-subsystems.md), [2026-07_agent-first-composition.md](2026-07_agent-first-composition.md)
-
-### §4 `C` double-bound (Cancel vs Help/Harm) — 2026-07
-
-The default input scheme moved Cancel Interaction to **Backspace** and intent to **F**
-([2026-07_default-input-scheme.md](../archive/architecture/2026-07_default-input-scheme.md); [inputs.md](systems/inputs.md)).
-
-### 1.16 Session/world lifecycle — 2026-07-23
-
-Session FSM, Empty offline, world-readiness graph, `PrepareRound` gate, `SystemsBootstrap`, and
-`NetworkSystemsHub` shipped under
-[2026-07_session-world-lifecycle.md](../archive/architecture/2026-07_session-world-lifecycle.md) (`Status: shipped`).
-
-- **Closed by:** `77f4d9798` / `84401b2fe` / `b74f47123` (phases 1–3h); follow-up Play Mode fixes on
-  `cursor/session-world-lifecycle` as above.
-- **Deferred elsewhere (do not reopen this item):** reconnect exponential backoff; UI-host bootstrap
-  consolidation.
-- Related: [networking-session.md](systems/networking-session.md), [core-subsystems.md](systems/core-subsystems.md)
-
-### 1.23 World-simulation suspension — 2026-11-10
-
-`Core/WorldSimSuspension` is one ref-counted, disposable scope. Map load (`TileSubSystem`), station template
-restore (`PersistenceSubSystem`) and DMM import (`MapImportApplier`) each take one; atmos and electricity check
-`IsSuspended` every tick, and electricity rebuilds its graph once the last scope closes. A load inside another
-load no longer resumes the sims early. Opening the Map Editor takes no scope (plan Decision 10), so a host's editor
-no longer pauses atmos and power for everyone; `DisposalSubSystem.CapsulesPaused` went with it.
-
-- **Closed by:** tech-debt P2.2 (`WorldSimSuspensionTests`).
-- **Not in this close:** pausing channels instead of systems waits for the `SimulationClock` (P6.1); an admin
-  "freeze world" control is the owner's call.
-- Related: [map-editor-creative-hooks.md](systems/map-editor-creative-hooks.md), [tile.md](systems/tile.md)
-
-### 1.11 Analyzer gate replaces StyleCop — 2026-12-02
-
-One SS3D Roslyn analyzer (`Packages/com.ss3d.analyzers`, source `Tools/Analyzers`) whose five rules are compile
-errors: no `SubSystems.Get<T>()?.`, `[AuthorityCheck]` on open ServerRpcs, no `FindObject*`, no uGUI/TMP, naming.
-Grandfathered sites carry a reasoned suppression whose count only falls; UNT0007 and UNT0023 are Error.
-
-- **Closed by:** `feature/analyzer-gate` ([plan](../archive/plans/analyzer-gate.plan.md)).
-- **Not in this close:** UNT0008 (321 sites, see §1.11 stub).
-- Related: [analyzer-gate](systems/analyzer-gate.md)
-
-### 1.25 `SubSystems` registry lifecycle — 2026-11-10
-
-`SubSystems` resets its quit flag, error suppression and registry on `SubsystemRegistration`, so Play Mode
-without a domain reload no longer inherits a quit that makes every `Get` return null. `Unregister` removes only
-the registered instance, `TryGet` / `Get` treat a destroyed Unity object as missing, and the 35
-`SubSystems.Get<T>()?.` sites use the new silent `GetOrNull<T>()`.
-
-- **Closed by:** tech-debt P2.3 (`SubSystemsRegistryTests`).
-- **Not in this close:** removing the `FindObjectOfType` fallback from `Get` (P6.4, after a period of logging hits).
-- Related: [core-subsystems.md](systems/core-subsystems.md)
-
-### 1.26 `com.unity.entities` — 2026-11-11
-
-`AtmosWorld` (the only `Unity.Entities` user) and the package are gone, so no default ECS World runs in players
-or the dedicated server. The Burst job code lives in `Atmospherics/Jobs` (`SS3D.Atmospherics.Jobs`, namespace
-`SS3D.Systems.Atmospherics.Jobs`); Burst, Collections and Mathematics were already direct dependencies.
-
-- **Closed by:** tech-debt P3.1.
-- Related: [atmospherics.md](systems/atmospherics.md)
-
-### 1.30 `HumanoidPredictedMovement` — 2026-11-11
-
-Deleted with its call sites (`Ragdoll`, `HumanoidLivingController`, `CombatDummyBootstrap`,
-`CharacterPreviewBooth`) and `HumanoidController.PublishPredictedLocomotionVelocity`. `HumanPrefabRecipes` now
-strips components whose script was deleted (`HumanPrefabHygiene.RemoveMissingScripts`), which took it off
-`Human.prefab`. `HumanoidLivingController` is the only movement path. The dead
-`HumanoidBodyStateMachine.ApplyKnockback` went too.
-
-- **Closed by:** tech-debt P3.2, P3.5 (protocol 43).
-- **Not in this close:** server-authoritative movement; a prediction effort would be its own doc.
-- Related: [entities.md](systems/entities.md)
-
-### 1.27 Tick-driven systems share no clock — 2026-11-11
-
-`SS3D.Core.SimulationClock` runs on FishNet's `TimeManager.OnTick` and feeds named fixed-rate channels that keep
-the remainder: `atmos` (5 Hz; the simulation and air alarms), `electricity` (5 Hz) and `health` (1 Hz, all bodies on
-one channel). Atmos's `Update` accumulator, electricity's `FixedUpdate` timer (which reset to zero, so it ran
-nearer 4.5 Hz), the per-body health timers and the air alarm's `InvokeRepeating` are gone. `WorldSimSuspension`
-pauses the channels that opt in (atmos, electricity), and electricity rebuilds its graph from the channel's
-`Resumed` event. Clients run the electricity channel themselves, so the empty 5 Hz `RpcInvokeOnTick` ObserversRpc
-is deleted (protocol 44).
-
-- **Closed by:** tech-debt P6.1 (`SimulationClockTests`).
-- **Not in this close:** `UniTask.Delay` loops in Rounds and movement's own `TimeManager.OnTick` use stay as they
-  are: neither is a fixed-rate world simulation.
-- Related: [core-subsystems.md](systems/core-subsystems.md), [atmospherics.md](systems/atmospherics.md), [electricity.md](systems/electricity.md), [health.md](systems/health.md)
-
-### 1.28 Persistence contributors deserialized by a central switch — 2026-11-11
-
-`IPersistenceContributor.DeserializePayload(string)` replaces the switch in `PersistenceSubSystem`; each
-contributor reads its own payload type. No schema change.
-
-- **Closed by:** tech-debt P6.3.
-- **Not in this close:** the Persistence↔Tile folder cycle: `PersistenceSubSystem` and the Tile contributors still
-  use Tile types directly, and `TileSubSystem` still imports Persistence (P8.6).
-- Related: [persistence.md](systems/persistence.md)
-
-### 1.32 Recipes copy FishNet's behaviour-list rebuild — 2026-12-03
-
-- **Closed by:** the FishNet 4 port ([body network state](../archive/architecture/2026-12_body-network-state.md) Phase 3). FishNet 4 lists a NetworkObject's behaviours at runtime, so the eight `RebuildNetworkBehaviours` copies and the `ManagedObjects.InitializePrefab(nob, -1)` calls had nothing left to write and were removed.
-
-### 1.21 Item holder and visibility — 2026-12-15
-
-- **Was:** where an item is held and whether it renders were written by `AttachedContainer`, `ContainerItemDisplay`,
-  Disposal and three release-to-world copies, each guarding one more network arrival order with a per-peer
-  `Item.LocalHolder` (henkhooft/SS3D#203, #208, RE-SS3D/SS3D#1536). On 2026-12-14 the dedicated server showed it twice:
-  machine cells loose at the world origin for clients out of the machine's range, and a client despawning an
-  out-of-range locker destroyed the items under it.
-- **Closed by:** [contributor-scale debt](2026-12_contributor-scale-debt.md) Phase D, one PR in five steps. FishNet's host
-  renderer cache keeps to each object's own renderers and keeps the ones it switched off across a rebuild (step 0,
-  `SS3D patch` in `NetworkObject.InitializeRendererCollection`). A replicated holder (`Item.Holder`) that
-  `ItemPlacementApplier` applies the same way on every peer; `LocalHolder` is gone (step 1). Every release and delete
-  through `ItemLifecycle`, which tracks loose items on the map (step 2). Named physics holds (`ItemHolds`) instead of
-  per-frame re-asserts (step 3). `RendererHiding` reasons for every hide on a NetworkObject's renderers, so FishNet alone
-  writes their `enabled` (step 4, then the pet heart, liquid stream, icon clone, test automation and `PlacedTileObject`
-  moved off `enabled`). SS3D0009 locks each owner; `ItemPlacementCheck` logs a peer whose placement diverged.
-- **Still open:** the owner's hand check (locker, medkit, throw, quick equip, host and remote); the
-  `[ItemPlacement] diverged` line in `known_unity_bad.patterns` a week after merge (D-23); NetworkTransform sync is still
-  toggled on every peer, not server-only as D-21 planned; `HumanHandLeft` isn't severed with its arm (pre-existing).
-
-### 1.43 Interactions identified by name strings — 2026-12-20
-
-- **Was:** 153 hand-written `GetGenericName()` strings, each the wire identity, the server's fallback match and the
-  animation key (a 49-case switch in `InteractionAnimation.ChooseClip`). Eight names were shared by two types, and
-  renaming an interaction silently dropped its clip.
-- **Closed by:** [contributor-scale debt](2026-12_contributor-scale-debt.md) I7. `IInteraction.Id` is an `InteractionId`
-  taken from the type (plus a variant key for a type that stands for several interactions), sent as a 32-bit hash, so a
-  new interaction writes no name; `IInteraction.Clip` declares the gesture, and assembly step rules carry theirs.
-  `InteractionIdUniquenessTests` checks the hashes and that a declared `Id` or `Clip` is the one the interface calls. The
-  Growth check's interaction-names total is gone. `Protocol-Bump: yes`.
-
-### 1.42 Peers compute rules from their own inputs — 2026-12-21
-
-- **Was:** a rule that decides gameplay was evaluated on each peer from what that peer had, instead of once on the server:
-  wading read the client's drawn liquid (`e7108a90`), the server's wind sample differed from the owner's (`2fbbed7d`), auto-fire
-  came out as cooldown plus ping (`898b4670`). About 22 fixes since October. FishNet's `[Server]` and `[Client]` attributes hid it:
-  they do nothing in builds here (`DISABLE_QOL_ATTRIBUTES`), yet 570 sites read as guarded.
-- **Closed by:** [contributor-scale debt](2026-12_contributor-scale-debt.md) Phase L (#1949). The rule "the server derives it,
-  peers read it" is in the [networking map](systems/networking-session.md) and blocks in review; the attributes are gone, SS3D0012
-  keeps them out, and `PeerGuard` guards in code; `mppm:peer-parity` and `mppm:wind-door-lag` compare a remote client's value with
-  the server's.
-- **Not in this close:** a check that finds a new rule of this kind.

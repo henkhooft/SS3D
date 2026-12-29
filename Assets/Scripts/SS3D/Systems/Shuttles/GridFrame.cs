@@ -3,7 +3,7 @@ using UnityEngine;
 namespace SS3D.Systems.Shuttles
 {
     /// <summary>
-    /// Where a moving grid is and how it moves at one instant (Documents/plans/shuttle-grids.plan.md, Phase 1). A grid turns
+    /// Where a moving grid is and how it moves at one instant (Documents/archive/plans/shuttle-grids.plan.md, Phase 1). A grid turns
     /// only about the vertical, so its heading is a yaw. Everything aboard is kept and sent relative to this, so a grid that
     /// moves costs one frame a tick however much it carries. The default value is the world: at the origin, at rest.
     /// </summary>

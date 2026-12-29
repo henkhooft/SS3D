@@ -8,7 +8,7 @@ namespace SS3D.Systems.Tile
     /// <summary>
     /// Where a <see cref="TileMap"/>'s own coordinates lie in the world. The default is the world itself: the station never
     /// moves, so its coordinates are world positions and pass through untouched. Any other map lies under a root that may
-    /// stand anywhere and turn freely (Documents/plans/shuttle-grids.plan.md).
+    /// stand anywhere and turn freely (Documents/archive/plans/shuttle-grids.plan.md).
     /// </summary>
     public readonly struct MapFrame
     {

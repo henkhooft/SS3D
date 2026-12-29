@@ -55,7 +55,7 @@ non-admin client running `Testing/multiplayer/scenarios/lobby-remote-client.txt`
 UI opcodes, and `Testing/ui/README.md`. Reports land in `artifacts/ui/`.
 
 These problems came up during that session (see the
-[lobby effort](../architecture/systems/rounds-lobby.md)):
+[lobby effort](../../architecture/systems/rounds-lobby.md)):
 
 1. A player build waited ~10 min on Unity's "Scene(s) Have Been Modified" dialog. Over MCP the editor
    just looked idle. The owner clicked Save, which wrote leaked tile chunks into `Game.unity`
@@ -193,7 +193,7 @@ and 8 only if build frequency justifies it.
 ## Implementation notes (2026-10-30)
 
 Shipped items 1–7 and 9; item 8 cancelled (warm builds take ~30 s and the source hash skips
-unneeded ones). Runbook: [Testing/ui/README.md](../../Testing/ui/README.md#validation-loop-agents-start-here).
+unneeded ones). Runbook: [Testing/ui/README.md](../../../Testing/ui/README.md#validation-loop-agents-start-here).
 Where the result differs from the plan:
 
 - **Location.** The automation lives in `Assets/Scripts/SS3D/Editor/Automation/` (moved from
@@ -255,4 +255,4 @@ and a late joiner on a server that had already run a round never counted as spaw
 (`ContainerViewedCondition` hit a destroyed object). The passing known-issue repros moved to
 `PlayMode/RegressionTests/`; `playmode-known-issues.txt` lists nothing. The smoke step found an
 intermittent late-join `Selectable.OnStart` NRE (`SelectionSubSystem` not yet spawned) — left open.
-Runbook: [Testing/ui/README.md](../../Testing/ui/README.md#validation-loop-agents-start-here).
+Runbook: [Testing/ui/README.md](../../../Testing/ui/README.md#validation-loop-agents-start-here).

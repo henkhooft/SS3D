@@ -43,7 +43,7 @@ the first shuttles, which stand still on the map like any other template.
 
 **Not in this plan:** docks (a marker that loads and swaps shuttles), calling the shuttle, countdowns, moving it with people aboard, transit, and round end
 ([round-end.md](../design/round-end.md) §3). Shuttles that really fly
-are tile maps of their own: the [shuttle grids plan](shuttle-grids.plan.md).
+are tile maps of their own: the [shuttle grids plan](../archive/plans/shuttle-grids.plan.md).
 
 ## What the owner asked for (2026-12-24)
 

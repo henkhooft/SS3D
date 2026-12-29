@@ -51,7 +51,7 @@ namespace SS3D.Systems.Tile
     }
 
     /// <summary>
-    /// Where two maps are joined (Documents/plans/shuttle-grids.plan.md, decision 9). What goes from tile to tile asks here at
+    /// Where two maps are joined (Documents/archive/plans/shuttle-grids.plan.md, decision 9). What goes from tile to tile asks here at
     /// the edge of one map: across a seam the next tile is the other map's, and the own map's tile there is shut off. What
     /// goes through the world (bodies, rays, sound) needs none of this.
     /// </summary>

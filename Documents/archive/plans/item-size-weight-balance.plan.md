@@ -28,7 +28,7 @@ isProject: false
 
 # Item size and weight balance
 
-Implements `Documents/design/inventory-storage.md` §4 (size tiers and flat fit), §10 (weight feeds stamina) and §14 (exact slot counts, ceilings and weights are a balancing pass). Touches [inventory](../architecture/systems/inventory.md) and [stamina](../architecture/systems/stamina.md) (encumbrance consumer). Disposal reads the same tier ([disposal.md §2](../design/disposal.md)) and is not changed. No milestone gate is tied to this; it is content balance.
+Implements `Documents/design/inventory-storage.md` §4 (size tiers and flat fit), §10 (weight feeds stamina) and §14 (exact slot counts, ceilings and weights are a balancing pass). Touches [inventory](../../architecture/systems/inventory.md) and [stamina](../../architecture/systems/stamina.md) (encumbrance consumer). Disposal reads the same tier ([disposal.md §2](../../design/disposal.md)) and is not changed. No milestone gate is tied to this; it is content balance.
 
 Settled in a gameplay-free implementation grill. Nothing here deviates from a design doc.
 
@@ -145,7 +145,7 @@ Everyday kit (jumpsuit 1.0, boots 0.8, backpack 0.6, belt 0.5, ID 0.1, PDA 0.4, 
    - fit rules: pockets and toolbelt accept nothing above Small; the backpack takes Normal and rejects Bulky and Huge, including itself and the toolbelt; lockers take every tier;
    - the everyday and EVA kit weights stay within their bands against `ReferenceEncumbranceWeight`.
 6. **Run and verify.** Run **Run Content Prefab Recipes** in the Editor and commit the resulting prefab diffs. Then `Testing/ui/validate.sh --steps compile,editmode`. No `visual` step: the storage panel layout changes only by grid size, but read one screenshot of a 4×3 backpack panel if the Editor is open.
-7. **Docs.** Add the tier rubric (what each tier means with examples, plus its weight band) to the Extension points of [inventory.md](../architecture/systems/inventory.md), correct its container line (backpack 4×3 Normal-max, toolbelt 5×1, lockers Huge-max), note the recipe-owns-values pitfall, and run `update-system-docs`.
+7. **Docs.** Add the tier rubric (what each tier means with examples, plus its weight band) to the Extension points of [inventory.md](../../architecture/systems/inventory.md), correct its container line (backpack 4×3 Normal-max, toolbelt 5×1, lockers Huge-max), note the recipe-owns-values pitfall, and run `update-system-docs`.
 
 ## Parked for implementation
 

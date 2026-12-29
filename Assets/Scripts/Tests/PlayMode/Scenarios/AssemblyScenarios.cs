@@ -28,7 +28,7 @@ using UnityEngine.TestTools;
 namespace SS3D.Tests
 {
     /// <summary>
-    /// End-to-end PlayMode scenarios for <c>Documents/plans/assembly-crafting.plan.md</c>:
+    /// End-to-end PlayMode scenarios for <c>Documents/archive/plans/assembly-crafting.plan.md</c>:
     /// machine frame build (loose, facing builder, bolting gate, finish into working cell charger),
     /// teardown and weld-apart, destruction drop, save/load persistence with stack counts, and
     /// makeshift spear crafting on the floor and in the other hand.

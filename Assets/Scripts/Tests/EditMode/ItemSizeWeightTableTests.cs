@@ -12,7 +12,7 @@ using UnityEngine;
 namespace EditorTests
 {
     /// <summary>
-    /// Guards plans/item-size-weight-balance.plan.md: <see cref="ItemSizeWeightTable"/> is the source of truth
+    /// Guards Documents/archive/plans/item-size-weight-balance.plan.md: <see cref="ItemSizeWeightTable"/> is the source of truth
     /// for item size tier and weight, and the committed prefabs must match it. Edit the table and run
     /// SS3D → Inventory → Run Content Prefab Recipes; do not hand-edit the prefabs.
     /// </summary>

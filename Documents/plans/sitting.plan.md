@@ -41,7 +41,7 @@ todos:
 
 > Status: in-progress
 
-**Progress:** first slice built on `feature/sitting` (2026-12-15): Sit and Stand up on office and plastic chairs, animated sit-down and get-up, a procedural seated pose, move keys turn the chair, holding Space stands up, knocked down falls out. The Objects tab, rolling office chairs, the flop with its Roll preview and the extinguisher's push on a rolling seat followed the same day (see below). Not yet: the PlayMode scenario and docs.
+**Progress:** the first slice is built: Sit and Stand up on office and plastic chairs, rolling office chairs, the flop and the extinguisher's push on a rolling seat (see below). Not yet: the PlayMode scenario and docs.
 
 **Built differently from the design below (first slice):**
 - The seat's state (sitter, phase, turn) is three SyncVars on `SeatAnchor` (`Systems/Furniture/Seats/`), not body-timeline events: it is the seat's state, and analyzer SS3D0006 keeps SyncVars out of body code. The body reaches the seat only through `ISeat` and `SeatRegistry` (Entities), so Entities doesn't depend on Furniture.

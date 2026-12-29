@@ -29,8 +29,8 @@ One row per gameplay domain that has, or should eventually have, a design doc. A
 | cleaning | [cleaning](../design/cleaning.md) | [floor-liquid-looks plan](../plans/floor-liquid-looks.plan.md) — in-progress; [janicart plan](../plans/janicart.plan.md) — in-progress | [cleaning](systems/cleaning.md) — partial; [vehicles](systems/vehicles.md) — partial |
 | combat | [combat](../design/combat.md) | [combat plan](../plans/combat_implementation_plan.md) — in-progress; [player-body-animation](../archive/architecture/2026-07_player-body-animation.md), [animation-polish](../archive/architecture/2026-07_animation-polish.md) — shipped; [humanoid-animation-pass](2026-11_humanoid-animation-pass.md) — shipped (reference); [procedural-humanoid-animation](2026-11_procedural-humanoid-animation.md) — in-progress | [combat](systems/combat.md) — partial |
 | comms | [comms](../design/comms.md) | [comms-non-diegetic-feed](../archive/architecture/2026-07_comms-non-diegetic-feed.md) — shipped; [OOC column plan](../archive/plans/ooc-column.plan.md) — shipped | [chat-audio-screens](systems/chat-audio-screens.md) — partial |
-| construction | [construction](../design/construction.md) | [construction-mvp1](2026-11_construction-mvp1.md) — in-progress; [assembly-crafting plan](../plans/assembly-crafting.plan.md) — shipped (reference); [poster-hanging](../archive/plans/poster-hanging.plan.md) — shipped | [construction](systems/construction.md) — partial; [assembly](systems/assembly.md) — partial |
-| crafting | [crafting](../design/crafting.md) | [assembly-crafting plan](../plans/assembly-crafting.plan.md) — shipped (reference) | [crafting](systems/crafting.md) — stub; [assembly](systems/assembly.md) — partial |
+| construction | [construction](../design/construction.md) | [construction-mvp1](2026-11_construction-mvp1.md) — in-progress; [assembly-crafting plan](../archive/plans/assembly-crafting.plan.md) — shipped; [poster-hanging](../archive/plans/poster-hanging.plan.md) — shipped | [construction](systems/construction.md) — partial; [assembly](systems/assembly.md) — partial |
+| crafting | [crafting](../design/crafting.md) | [assembly-crafting plan](../archive/plans/assembly-crafting.plan.md) — shipped | [crafting](systems/crafting.md) — stub; [assembly](systems/assembly.md) — partial |
 | creative-mode | [creative-mode](../design/creative-mode.md) | [map-editor-replacement](../archive/architecture/2026-07_map-editor-replacement.md), [spawn-point-authoring](../archive/architecture/2026-07_spawn-point-authoring.md), [ss13-map-import](../archive/architecture/2026-07_ss13-map-import.md), [ss13-map-import-infrastructure](../archive/architecture/2026-07_ss13-map-import-infrastructure.md) — shipped; [map-editor-palette-layout](../archive/architecture/2026-11_map-editor-palette-layout.md) — shipped; [map-editor-systems-views](../archive/architecture/2026-11_map-editor-systems-views.md) — shipped; [map-lifecycle](2026-12_map-lifecycle.md) — in-progress | [tile](systems/tile.md) — partial; [map-editor-creative-hooks](systems/map-editor-creative-hooks.md) — partial; [map-editor-systems-views](systems/map-editor-systems-views.md) — shipped; [map-editor-substances](systems/map-editor-substances.md) — partial |
 | cryogenics | [cryogenics](../design/cryogenics.md) | none yet | none yet |
 | death-cloning-respawn | [death-cloning-respawn](../design/death-cloning-respawn.md) | none yet | none yet |
@@ -42,7 +42,7 @@ One row per gameplay domain that has, or should eventually have, a design doc. A
 | fov | [fov](../design/fov.md) | [fov-rework](../archive/architecture/2026-11_fov-rework.md) — shipped | [fov](systems/fov.md) — partial |
 | gravity | [gravity](../design/gravity.md) | [zero-g-liquid](../plans/zero-g-liquid.plan.md) — in-progress; the rest built without an effort | [gravity](systems/gravity.md) — partial |
 | hacking-interface | [hacking-interface](../design/hacking-interface.md) | `Systems/Engineering/` (wire panel, first pass); [engineering-tools](../plans/engineering-tools.plan.md) — in-progress | [machine-interface](systems/machine-interface.md) — partial |
-| health | [health](../design/health.md) | [health plan](../plans/health_implementation_plan.md) — in-progress; [matter-model](2026-12_matter-model.md) — in-progress; [shock-and-downed](../plans/shock-and-downed.plan.md) — shipped (reference); [health-gitbook-parity](../archive/plans/health-gitbook-parity.plan.md) — shipped; [body-presentation-authority](../archive/architecture/2026-07_body-presentation-authority.md), [health-env-feel](../archive/architecture/2026-07_health-env-feel.md), [drag-and-zero-g](../archive/plans/drag-and-zero-g.plan.md) (dragging) — shipped | [health](systems/health.md) — partial; [health-gib](systems/health-gib.md) — partial; [liquids](systems/liquids.md) — partial; [dragging](systems/dragging.md) — partial |
+| health | [health](../design/health.md) | [health plan](../plans/health_implementation_plan.md) — in-progress; [matter-model](2026-12_matter-model.md) — in-progress; [shock-and-downed](../archive/plans/shock-and-downed.plan.md) — shipped; [health-gitbook-parity](../archive/plans/health-gitbook-parity.plan.md) — shipped; [body-presentation-authority](../archive/architecture/2026-07_body-presentation-authority.md), [health-env-feel](../archive/architecture/2026-07_health-env-feel.md), [drag-and-zero-g](../archive/plans/drag-and-zero-g.plan.md) (dragging) — shipped | [health](systems/health.md) — partial; [health-gib](systems/health-gib.md) — partial; [liquids](systems/liquids.md) — partial; [dragging](systems/dragging.md) — partial |
 | hunger | [hunger](../design/hunger.md) | [hunger plan](../plans/hunger.plan.md) — in progress: remote-client check and hand test left | [hunger](systems/hunger.md) |
 | id-access | [id-access](../design/id-access.md) | none yet | [id-access](systems/id-access.md) — partial |
 | inventory-storage | [inventory-storage](../design/inventory-storage.md) | [inventory-storage-redesign](../archive/architecture/2026-07_inventory-storage-redesign.md) — shipped | [inventory](systems/inventory.md) — partial |
@@ -62,7 +62,7 @@ One row per gameplay domain that has, or should eventually have, a design doc. A
 | round-config | [round-config](../design/round-config.md) | [lobby-uitk-redesign](../archive/architecture/2026-08_lobby-uitk-redesign.md) — shipped | [rounds-lobby](systems/rounds-lobby.md) — partial |
 | round-end | [round-end](../design/round-end.md) | [round-end-loop](../archive/architecture/2026-11_round-end-loop.md) — shipped | [rounds-lobby](systems/rounds-lobby.md) — partial; [evacuation](systems/evacuation.md) — shipped |
 | sandbox-server | [sandbox-server](../design/sandbox-server.md) | [sandbox-server](2026-11_sandbox-server.md) — in-progress | [rounds-lobby](systems/rounds-lobby.md), [map-editor-creative-hooks](systems/map-editor-creative-hooks.md), [entities](systems/entities.md) — partial |
-| shuttles | [shuttles](../design/shuttles.md) | [shuttle-grids plan](../plans/shuttle-grids.plan.md) — shipped; [shuttle-templates plan](../plans/shuttle-templates.plan.md) (hull art and templates) — planned; [evacuation-shuttle plan](../archive/plans/evacuation-shuttle.plan.md) — shipped | [shuttles](systems/shuttles.md) — partial; [evacuation](systems/evacuation.md) — shipped |
+| shuttles | [shuttles](../design/shuttles.md) | [shuttle-grids plan](../archive/plans/shuttle-grids.plan.md) — shipped; [shuttle-templates plan](../plans/shuttle-templates.plan.md) (hull art and templates) — planned; [evacuation-shuttle plan](../archive/plans/evacuation-shuttle.plan.md) — shipped | [shuttles](systems/shuttles.md) — partial; [evacuation](systems/evacuation.md) — shipped |
 | smoking | [smoking](../design/smoking.md) | [smoking effects plan](../plans/smoking-effects.plan.md) — in progress; the rest was built without one | [smoking](systems/smoking.md) — partial |
 | stamina | [stamina](../design/stamina.md) | [inventory-storage-redesign](../archive/architecture/2026-07_inventory-storage-redesign.md) — shipped; [health-gitbook-parity](../archive/plans/health-gitbook-parity.plan.md) slice 4b (posture) — shipped | [stamina](systems/stamina.md) — partial |
 | surgery | [surgery](../design/surgery.md) — draft | none yet | none yet |
@@ -185,17 +185,13 @@ Only work that is in flight, planned, or kept as standing reference. Everything 
 | [2026-11_project-infrastructure](2026-11_project-infrastructure.md) | shipped (reference) |
 | [2026-11_autonomous-dev-loop](2026-11_autonomous-dev-loop.md) | in-progress |
 | [2026-11_independent-review](2026-11_independent-review.md) | in-progress |
-| [agent_validation_loop.plan](../plans/agent_validation_loop.plan.md) | shipped (reference) |
-| [assembly-crafting.plan](../plans/assembly-crafting.plan.md) | shipped (reference) |
 | [cleanbot.plan](../plans/cleanbot.plan.md) | in-progress |
 | [janicart.plan](../plans/janicart.plan.md) | in-progress |
 | [examine-feedback-visual-brief](../plans/examine-feedback-visual-brief.md) | Claude Design brief |
 | [combat_implementation_plan](../plans/combat_implementation_plan.md) | in-progress |
 | [health_implementation_plan](../plans/health_implementation_plan.md) | in-progress |
 | [persistence_architecture_design_2fe61864.plan](../plans/persistence_architecture_design_2fe61864.plan.md) | in-progress |
-| [shock-and-downed.plan](../plans/shock-and-downed.plan.md) | shipped (reference) |
 | [engineering-tools.plan](../plans/engineering-tools.plan.md) | in-progress |
-| [shuttle-grids.plan](../plans/shuttle-grids.plan.md) | shipped (reference) |
 | [shuttle-templates.plan](../plans/shuttle-templates.plan.md) | planned |
 | [station_structural_damage.plan](../plans/station_structural_damage.plan.md) | in-progress |
 | [urp_lighting_look_plan_d42c32f5.plan](../plans/urp_lighting_look_plan_d42c32f5.plan.md) | in-progress |
@@ -216,7 +212,6 @@ Only work that is in flight, planned, or kept as standing reference. Everything 
 | [sitting.plan](../plans/sitting.plan.md) | in-progress |
 | [smoking-effects.plan](../plans/smoking-effects.plan.md) | in-progress |
 | [power-tg-parity.plan](../plans/power-tg-parity.plan.md) | planned |
-| [item-size-weight-balance.plan](../plans/item-size-weight-balance.plan.md) | shipped (reference) |
 
 ## Player settings and developer tools
 

@@ -20,7 +20,7 @@ using Object = UnityEngine.Object;
 namespace SS3D.Systems.Testing
 {
     /// <summary>
-    /// Automation steps for mppm:shuttle-grid (Documents/plans/shuttle-grids.plan.md, Phase 1): a client rides a platform that
+    /// Automation steps for mppm:shuttle-grid (Documents/archive/plans/shuttle-grids.plan.md, Phase 1): a client rides a platform that
     /// flies round a circle beside the station, and both sides measure how still everything aboard keeps against its deck.
     /// <list type="bullet">
     /// <item><c>shuttle_platform</c>, the host: spawns the platform at rest, with items and the host's own body aboard.</item>

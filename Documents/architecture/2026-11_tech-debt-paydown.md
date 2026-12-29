@@ -2,13 +2,13 @@
 > Touches systems: core-subsystems, combat, entities, interactions-runtime, inventory, health, tile, map-editor-creative-hooks, area, structural-destruction, atmospherics, electricity, persistence, rounds-lobby, ui-shell, machine-interface, examine, ingame-console, networking-session, application
 > Status: in-progress
 
-**Progress:** Planned on 2026-11-09 from the code audit that refreshed [TECH_DEBT.md](TECH_DEBT.md) §1.19–§1.30; the owner answered Decisions 9–12 the same day and 13–16 on 2026-11-10. Phases 0–2 started 2026-11-10 as one stacked PR per item. Shipped: Phase 0; Phase 1 except the P1.1 aim cone and P1.9 steps 2–3 (both wait on playtest numbers, Decision 13), with `mppm:late-join` passed at its end; Phase 2 (P2.7 awaits an owner hand check). On 2026-11-11, G2 and the console half of P1.3 closed (the console rework henkhooft/SS3D#223 covered them; G2 is a guard test), and Phase 3 was done in one branch with them. The animation pass shipped, so Phase 4's dependency is met. The owner pulled Phases 4–8 forward the same day, in the order 6, 4, 5, 7, 8, with one branch per batch. Phase 6 shipped on `debt/phase-6` (P6.1–P6.6), after fixing `mppm:breach-budget`, which had stopped finding a wall to breach; its one `sandbox` run found two failures that develop has too (see Implementation notes). No open questions remain. **Re-planned 2026-12-04:** the open Phase 4 (P4.1–P4.5) and P7.8, P8.1 and P8.5 moved into [contributor-scale debt](2026-12_contributor-scale-debt.md) Phases C, D, F and G, which ranks debt by how fast it grows with more contributors; Phases 5 and 7 (the rest) and P8.2–P8.4, P8.6 are deferred and stay here.
+**Progress:** Phases 0–3 and 6 are shipped, except the P1.1 aim cone and P1.9 steps 2–3 (both wait on playtest numbers, Decision 13) and P2.7's owner hand check. Phase 4, P7.8, P8.1 and P8.5 moved to [contributor-scale debt](2026-12_contributor-scale-debt.md) Phases C, D, F and G. Phases 5 and 7 and P8.2–P8.4 and P8.6 are deferred and stay here. No open questions remain.
 
 # Tech-debt paydown (Nov 2026)
 
 The 54 commits since the last debt review (~56k lines) shipped features fast by going around structure: partial files instead of components, per-surface copies instead of shared widgets, client-side checks the server repeats or skips, and one assembly that everything lands in. None of it is broken in a way players see every round, but each pattern is now set to repeat with every new feature. This effort pays the debt down in ten phases, cheapest and most dangerous first. It changes no gameplay rule: where code disagrees with a design doc, the design doc wins, and the code changes to match.
 
-Each item names its [TECH_DEBT.md](TECH_DEBT.md) entry. When an item ships, move its entry to TECH_DEBT §6 Resolved and sync the owning system map with `update-system-docs`.
+Each item names its [TECH_DEBT.md](TECH_DEBT.md) entry. When an item ships, shrink its entry to a one-line **Resolved** stub and sync the owning system map with `update-system-docs`.
 
 ## Starting state (2026-11-09, `06316a98`)
 
@@ -212,7 +212,7 @@ The biggest correctness win and the riskiest phase: it touches Human's compositi
   - `Ragdoll` stops toggling the orchestrator and state machine directly (`:476-507`, `:731`, `:790-793`, `:874`) and goes through `BodyPresentationState`.
   - Remove `BodyState.Ragdoll`, which duplicates `Presentation`. One shared facing helper replaces the copies in `.Throw.cs:175` and `.Animation.cs:88`.
   - Combat one-shots come only from the server, completing P1.6.
-  - Update `entities.md` and TECH_DEBT §6 (1.2) to say who owns what.
+  - Update `entities.md` and the TECH_DEBT §1.2 stub to say who owns what.
 - **P4.3 — Interactions declare their animation.** Each interaction exposes an `InteractionAnimationHint` (clip, contact frame, hand, kneel) instead of `InteractionAnimation.cs:208-231` matching `GetGenericName()` strings and `HumanInventory` hard-coding `"Drop"` (`:348`, `:410`). A test enumerates every interaction type and checks it declares a hint or `None` explicitly. *Done 2026-12-20 as contributor-scale I7:* `IInteraction.Clip` (an `InteractionClip`, kneel included as `Kneel`) replaced the string switch and `HumanInventory`'s `"Drop"`; contact frame and hand stay per clip in `InteractionAnimation`. `InteractionAnimationTests.Interactions_DeclareTheirGesture` checks the ones that gesture.
 - **P4.4 — Item holder.**
   - A replicated holder on `Item` (container NetworkObject + container index, or none), written only by the server's container add and remove.
@@ -346,7 +346,7 @@ Mechanical once Phases 5–7 have cut the reverse references. Each new assembly 
   - no `SubSystems.Get<T>()?.`
 - **P9.2 — Docs.**
   - Every map touched by this effort carries a fresh `Verified` stamp.
-  - TECH_DEBT §1.19–§1.30 and the touched parts of §1.4, §1.7, §1.9, §1.12 and §1.13 move to §6 Resolved, or are rewritten as what's left.
+  - TECH_DEBT §1.19–§1.30 and the touched parts of §1.4, §1.7, §1.9, §1.12 and §1.13 become one-line **Resolved** stubs, or are rewritten as what's left.
   - INDEX and the coverage table are updated.
 - **P9.3 — Archive this effort,** harvesting live items first ([SKILL.md](../SKILL.md#archive-documentsarchive)).
 

@@ -2,7 +2,7 @@
 > Touches systems: inventory, id-access, machine-interface, gamemodes-roles-traits, chat-audio-screens, economy, area
 > Status: in-progress
 
-**Progress:** The home screen, Settings, Messaging, Notes, the Software Hub and the Crew manifest are drawn in the UI bible (`#gameplay/pda-os`), in the SMES's window. Every model in `PDAs.fbx` is an item and each role in the game spawns with its own. Phase 1 is built: a PDA has card, pen and cell slots and is no longer storage. Phase 2 is built: it runs on its cell, and its screen opens in the machines' window with a home page, four themes, Settings, Notes and the Crew manifest, on an app system that finds new apps by itself. Phases 3 to 5 are built: the Software Hub, job apps, Messaging, Pay, supply requests, the atmospheric scan and the custodial locator. Phases 6 and 7 are built: data disks, and a station computer with a desktop and a mouse. The app list is /tg/'s basic apps only (pda.md §3). The owner has checked it in game. Left: placing computers and disks on the stations.
+**Progress:** Phases 1–7 are built and the owner has checked them in game; the screens are drawn in the UI bible (`#gameplay/pda-os`). Left: placing computers and disks on the stations.
 
 # PDA and apps (Dec 2026)
 

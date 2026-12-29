@@ -2,7 +2,7 @@
 > Touches systems: audio, area, electricity, health, stamina, main-hud, rounds-lobby, structural-destruction, furniture
 > Status: in-progress
 
-**Progress:** Phases 1–5 shipped; Phase 5's menu and lobby music landed 2026-11-14 (`MenuMusicSubSystem`). Left: the cue for a new PDA notification (`audio.md` §6). Ambience content, power gating and object and destruction sounds moved to [2026-11_ambience-and-impact-audio](../archive/architecture/2026-11_ambience-and-impact-audio.md). Phase 0 and Phase 5's volume sliders moved to [2026-10_player-settings](2026-10_player-settings.md) Phase 1, which shipped them 2026-10-31.
+**Progress:** Phases 1–5 are shipped. Left: the cue for a new PDA notification (`audio.md` §6). Ambience, power gating and object and destruction sounds moved to [2026-11_ambience-and-impact-audio](../archive/architecture/2026-11_ambience-and-impact-audio.md); the volume sliders shipped with [2026-10_player-settings](2026-10_player-settings.md) Phase 1.
 
 # Audio foundation (Jul 2026)
 

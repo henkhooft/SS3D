@@ -174,7 +174,7 @@
         public const float TreatmentBloodLowThreshold = 0.85f;
         public const float TreatmentOxyDebtThreshold = 0.05f;
 
-        // Shock (health.md §4; tuning: Documents/plans/shock-and-downed.plan.md). Shock is 0–100+.
+        // Shock (health.md §4; tuning: Documents/archive/plans/shock-and-downed.plan.md). Shock is 0–100+.
         public const float ShockWarningThreshold = 35f;
         public const float ShockStandThreshold = 40f;
         public const float ShockDownedThreshold = 60f;

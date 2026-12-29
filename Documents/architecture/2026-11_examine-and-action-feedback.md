@@ -2,7 +2,7 @@
 > Touches systems: examine, interactions-runtime, interactions-framework, chat-audio-screens, inventory, localization, main-hud
 > Status: in-progress
 
-**Progress:** Phases 1–4 built, except organ condition, lock state and restrained lines. Phase 5 has the pipeline, the action feed, the history in the chat window and both first consumers; sound lines are open. Phase 6: many interactions narrate now; failure reasons are open. Decided in the 2026-11 examine grill. Serves [bodies-and-senses.md](../milestones/bodies-and-senses.md) B7. Visual brief for Claude Design: [examine-feedback-visual-brief.md](../plans/examine-feedback-visual-brief.md). Tests follow the [testing philosophy](2026-11_testing-philosophy.md).
+**Progress:** Phases 1–4 are built except organ condition, lock state and restrained lines. Phase 5 is built except sound lines. Phase 6 narrates many interactions; failure reasons are open. Serves [bodies-and-senses.md](../milestones/bodies-and-senses.md) B7. Visual brief: [examine-feedback-visual-brief.md](../plans/examine-feedback-visual-brief.md).
 
 # Examine and action feedback (Nov 2026)
 

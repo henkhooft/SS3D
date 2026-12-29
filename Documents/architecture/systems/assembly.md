@@ -92,4 +92,4 @@ Content: the stock-part grades, each a prefab carrying a `StockPart` (family, gr
 ## Related docs
 
 - Design: [construction.md](../../design/construction.md) §9a, [crafting.md](../../design/crafting.md) §2a
-- Plan: [assembly-crafting.plan.md](../../plans/assembly-crafting.plan.md)
+- Plan: [assembly-crafting.plan.md](../../archive/plans/assembly-crafting.plan.md)

@@ -4,7 +4,7 @@
 
 # Structural destruction — integrity + blast
 
-**Progress:** Integrity, blast resolution and world presentation implemented; C4/X4 timed charges with wall/door attachment, recorded countdown and wirecutter defuse, plus a throwable five-second syndicate minibomb and the timed Syndicate bomb implemented. Floor/plenum damage now strips flooring and breaches the hull with infrastructure cleanup and atmosphere loss. Repair shipped with [construction](systems/construction.md). Remote triggers, other grenades and the proximity alert remain.
+**Progress:** Integrity, blast resolution, world presentation, floor and plenum damage, C4/X4 timed charges with wirecutter defuse, the syndicate minibomb and the timed Syndicate bomb are built; repair shipped with [construction](systems/construction.md). Left: remote triggers, other grenades and the proximity alert.
 
 ## Goal
 

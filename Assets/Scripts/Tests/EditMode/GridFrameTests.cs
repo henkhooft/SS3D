@@ -8,7 +8,7 @@ using UnityEngine;
 namespace SS3D.Tests.EditMode
 {
     /// <summary>
-    /// A moving grid's frame (Documents/plans/shuttle-grids.plan.md, Phase 1): points go to it and back, what it carries keeps
+    /// A moving grid's frame (Documents/archive/plans/shuttle-grids.plan.md, Phase 1): points go to it and back, what it carries keeps
     /// its place, its motion comes out of the poses held, and a body's samples don't blend from one grid to another.
     /// </summary>
     public class GridFrameTests

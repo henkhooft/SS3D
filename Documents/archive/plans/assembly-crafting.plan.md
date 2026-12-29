@@ -40,7 +40,7 @@ todos:
 
 - **Milestone slice:** none. The user asked to leave milestones alone.
 - **Catalog:** AST10 (makeshift spear). No row covers machine frames.
-- **Design:** [construction.md](../design/construction.md) §3, §9, §9a (new), §14; [crafting.md](../design/crafting.md) §2a (new).
+- **Design:** [construction.md](../../design/construction.md) §3, §9, §9a (new), §14; [crafting.md](../../design/crafting.md) §2a (new).
 - **Deviations:** none beyond the revisions under **Design changes**.
 
 ## Starting state
@@ -160,7 +160,7 @@ None open. Answered by the user on 2026-12-14:
 ### Rig lane
 
 One batch, in this order: `art-boards`, `wiring`, `scenarios`. Test content comes from the `spawn` console command; frames come from 5 steel.
-- `art-boards` downloads from RE-SS3D/SS3D-Art; see [art-asset-index.md](../art-asset-index.md).
+- `art-boards` downloads from RE-SS3D/SS3D-Art; see [art-asset-index.md](../../art-asset-index.md).
 - `wiring` runs the recipes and codegen. New prefabs and new `NetworkBehaviour`s need `Protocol-Bump: yes`; the finished feature takes `Version-Bump: minor`.
 
 ## Done when

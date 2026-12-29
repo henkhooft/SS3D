@@ -5,7 +5,7 @@ using UnityEngine;
 namespace SS3D.Systems.Entities.Humanoid
 {
     /// <summary>
-    /// A body's state between the world and the moving grid it is on (Documents/plans/shuttle-grids.plan.md, Phase 1). Peers
+    /// A body's state between the world and the moving grid it is on (Documents/archive/plans/shuttle-grids.plan.md, Phase 1). Peers
     /// show a grid at different ticks, so everything sent about a body aboard is relative to the grid it names, and each peer
     /// puts it on the grid as that peer shows it. The step itself runs in world terms, on the hull where it is drawn.
     /// <see cref="ShuttleGrid.NoGrid"/> leaves everything as it is.

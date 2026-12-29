@@ -25,13 +25,13 @@ isProject: false
 
 # Shock and Downed
 
-Implements `Documents/design/health.md` §1, §4 (Shock, Downed, Critical), §5 (limbs and staying upright), §6 (helping up, splint, transfusion), §7 (Shock alert, onlooker table), and `Documents/design/combat.md` §5 (flinch, sprint trip), `Documents/design/stamina.md` §2 (shock lowers the cap). Serves [bodies-and-senses](../milestones/bodies-and-senses.md).
+Implements `Documents/design/health.md` §1, §4 (Shock, Downed, Critical), §5 (limbs and staying upright), §6 (helping up, splint, transfusion), §7 (Shock alert, onlooker table), and `Documents/design/combat.md` §5 (flinch, sprint trip), `Documents/design/stamina.md` §2 (shock lowers the cap). Serves [bodies-and-senses](../../milestones/bodies-and-senses.md).
 
 Painkillers and stimulants (`health.md` §6) are out of this plan. They need drug items and a dose model, and are a later pass.
 
 ## Decisions
 
-**Where shock lives:** a pure static `ShockSimulation` beside `HealthSimulation` and `OrganSimulation`, called from `HumanHealthController`. It holds two values on the controller: `Shock` (0–100+) and `IncomingPain` (the not-yet-converted part). No new component on `Human`. EditMode tests cover all of it ([agent-first composition](../architecture/2026-07_agent-first-composition.md)).
+**Where shock lives:** a pure static `ShockSimulation` beside `HealthSimulation` and `OrganSimulation`, called from `HumanHealthController`. It holds two values on the controller: `Shock` (0–100+) and `IncomingPain` (the not-yet-converted part). No new component on `Human`. EditMode tests cover all of it ([agent-first composition](../../architecture/2026-07_agent-first-composition.md)).
 
 **Hit shock:** `ApplyDamage` already resolves armor first. `ApplyArmorAbsorption` also returns what it absorbed. Each hit adds to `IncomingPain`: `(through × zoneWeight × typeWeight) + (absorbed × ArmorShockFraction × zoneWeight) + tierSpike`, where `tierSpike` comes from the zone's severity before and after `RefreshZoneDerivedState`. Severing adds the Severed spike.
 
@@ -41,7 +41,7 @@ Painkillers and stimulants (`health.md` §6) are out of this plan. They need dru
 
 **States:** append `HealthState.Downed = 4` (values stay stable for saves and the wire). Evaluation order: Dead, CardiacArrest, Critical (shock ≥ `ShockCriticalThreshold` joins the existing systemic and brain checks as `HealthCriticalFlags.HighShock`), Downed (shock ≥ `ShockDownedThreshold` or both legs Disabled/Severed, and the body was not already standing back up), Healthy. Leaving Downed needs shock < `ShockStandThreshold` (the hysteresis) and at least one usable leg. Critical's existing heart drain runs unchanged. Shock never drains the brain or heart directly.
 
-**Presentation:** append `BodyPresentationState.Downed`. `BodyPresentationIntent.FromSnapshot` maps `HealthState.Downed` to it. That stays the only collapse path (health map: do not add a parallel one). `Ragdoll.ServerSetPresentation(Downed)` does not ragdoll. It drives `HumanoidBodyStateMachine` into `BodyState.Crawling` and sets the `IsCrawling` animator bool, which exists but nothing sets yet, using `HumanCrawl.anim`. Critical keeps `Collapsed` (ragdoll). Standing up from Downed reuses the get-up path from the [humanoid animation pass](../architecture/2026-11_humanoid-animation-pass.md).
+**Presentation:** append `BodyPresentationState.Downed`. `BodyPresentationIntent.FromSnapshot` maps `HealthState.Downed` to it. That stays the only collapse path (health map: do not add a parallel one). `Ragdoll.ServerSetPresentation(Downed)` does not ragdoll. It drives `HumanoidBodyStateMachine` into `BodyState.Crawling` and sets the `IsCrawling` animator bool, which exists but nothing sets yet, using `HumanCrawl.anim`. Critical keeps `Collapsed` (ragdoll). Standing up from Downed reuses the get-up path from the [humanoid animation pass](../../architecture/2026-11_humanoid-animation-pass.md).
 
 **Downed capabilities:** `BodyCapabilities.ForState(Crawling)` already allows hands and interaction. On top of it: movement at `DownedCrawlSpeedMultiplier`; ranged fire refuses any weapon where `TwoHandedWeaponRules.RequiresBothHands` is true; one-handed weapons get `DownedSpreadMultiplier` on the accuracy cone. Dragging, radio and talking are unchanged. Held items stay held.
 
@@ -61,7 +61,7 @@ Painkillers and stimulants (`health.md` §6) are out of this plan. They need dru
 - `HealthPersonalAudioMapper` drives the heartbeat for the same cue.
 - `CharacterExamineHealthBuilder` gets the four lines from health.md §7.
 - Onlookers see a stumble and hunch above `ShockWarningThreshold`, made from the existing limp blend and a slower gait in the first pass. A dedicated hunch layer only if the playtest asks for it.
-- Groans while Downed and gasps while Critical are positional audio on a slow random timer. There are no groan clips today (`HealthAudioTrackIds` has gasp, scream, choke); source them from the [art index](../art-asset-index.md) or SS14 audio.
+- Groans while Downed and gasps while Critical are positional audio on a slow random timer. There are no groan clips today (`HealthAudioTrackIds` has gasp, scream, choke); source them from the [art index](../../art-asset-index.md) or SS14 audio.
 
 **Nuke Ops:** no rule change. The crew-win check already needs operatives dead (`antagonist-content.md` §6). PR 6 adds a scenario that proves a Downed or Critical operative does not end the round.
 
@@ -104,7 +104,7 @@ Starting values. The M4 test in PR 1 pins the outcome, not the constants.
 - **The hardsuit target is about 1.6×, not 2×.** Through-damage still crosses wound tiers, so the spikes land on the armored body too, and the damage term itself only falls from 6.3 to 3.9 per chest hit (10 through plus 15 % of the 8 absorbed). Unarmored center mass downs at 6 hits, the hardsuit at 10. `ShockSimulationTests` asserts 1.5×–3× and within one magazine. Getting to 2× needs either a lower torso spike while armored or a lower `ArmorShockFraction`, and the second barely moves it.
 - **Downed crawls on its belly with the Mixamo Zombie Crawl** (owner's pick, 2026-11-13), not `HumanCrawl.anim`, a generic clip that did nothing on the humanoid avatar. Still, it holds the end of the Dying clip; moving blends into the crawl, calibrated to the Downed crawl speed. The owner kept Zombie Crawl for every Downed body rather than choosing by leg wounds: hits land on the torso and head far more often, and hurt legs already limp.
 - **Going Downed plays a fall clip for the gait** (owner's picks, 2026-11-13): Mixamo Dying when standing, Walking To Dying when walking, Rifle Run To Dying when running. The clip's travel moves the controller, so walls stop it. At its end the bones blend into the lying state for the way the body faces (`RagdollPoseBlend`, shared with the get-up). The running fall ends on its back, in `Mix_Laying Breathless` (imported with height from the feet: its source lies on a bed); a face-up body rolls onto its belly the first time it crawls. Critical and knockdowns stay ragdolls, and a body already on the floor blends straight in. Standing up plays the get-up for its facing. A first pass ragdolled every fall; the owner preferred the clips. *Superseded: since 2026-12-08 a standing body ragdolls into Downed, and the fall clips were removed on 2026-12-15 (owner's call).*
-- **Body dragging came later,** as its own feature: see [dragging](../architecture/systems/dragging.md).
+- **Body dragging came later,** as its own feature: see [dragging](../../architecture/systems/dragging.md).
 - **Groans reuse the gasp clip pitched down** (`HealthVocalAudio.GroanPitch`). There are no groan clips in the art index.
 - **Muffle** is a health term on the SFX low-pass (`AmbienceHandler.HealthMuffle`); the view sway near collapse (health.md §7) is not done.
 - **`ServerDamaged` (timed-step cancel) now fires only on stagger-level hits**, so ordinary hits no longer cancel bandaging or construction (combat.md §5).

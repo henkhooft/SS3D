@@ -2,7 +2,7 @@
 > Touches systems: rendering, electricity
 > Status: in-progress
 
-**Progress:** Half-toon fixture color/intensity response and shadow attenuation corrected. Finite palette normal frames and a first fixture/grade candidate applied. Skin/hair/cut and eight floor materials now use the same half-toon response. Softer spots, lower fixture fills and direct-light contact occlusion are checked in the running ministation. 2026-11-17: the owner redirected the gameplay plate to flat albedo × AO (references: "straight unlit + AO + lower contrast"). URP SSAO is replaced by CORTAO, and `STDefault` is now a flat-with-lighting shader tuned by the `StationShading` volume override. Fixtures and grade were retuned 2026-12-03 to 12-15 (`SS3D_GameplayVolumeProfile`), and real-time shadows went off on every tier 2026-12-08. Owner visual acceptance remains open.
+**Progress:** The gameplay look is flat albedo × AO, as the owner directed: CORTAO replaces URP SSAO, `STDefault` is a flat-with-lighting shader tuned by the `StationShading` volume override, fixtures and grade live in `SS3D_GameplayVolumeProfile`, and real-time shadows are off on every tier. Left: the owner's visual acceptance.
 
 # URP lighting look polish (Jul 2026)
 

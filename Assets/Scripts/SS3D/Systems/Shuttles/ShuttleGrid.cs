@@ -12,7 +12,7 @@ using UnityEngine;
 namespace SS3D.Systems.Shuttles
 {
     /// <summary>
-    /// A moving grid's one networked root (Documents/plans/shuttle-grids.plan.md, Phase 1). The server says where it is once
+    /// A moving grid's one networked root (Documents/archive/plans/shuttle-grids.plan.md, Phase 1). The server says where it is once
     /// a tick (<see cref="ServerSetFrame"/>), and only that pose is sent; its parts and everything aboard follow from it.
     /// <para>
     /// Every peer, the server too, shows the grid between the poses it holds, on a render clock of its own, once a frame

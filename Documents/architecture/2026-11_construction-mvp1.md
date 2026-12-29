@@ -2,7 +2,7 @@
 > Touches systems: tile, structural-destruction, interactions-framework, interactions-runtime, inventory, atmospherics, ui-shell, gamemodes-roles-traits
 > Status: in-progress
 
-**Progress:** all slices built and hand-tested by the owner; three checks are open before archiving: a separate-client multiplayer check, the owner's look at plated against sealed walls, and the alt-tab kneel retest. Since then destroyed structures leave a girder or salvage items, so nothing spawns the wreckage that D9 and the steps below clear. Map: [construction](systems/construction.md). Grilled with the owner on 2026-11-09, after the gameplay grill that revised [construction.md](../design/construction.md). Serves [working-station.md](../milestones/working-station.md) W6 and W1. Takes over [station structural damage](../plans/station_structural_damage.plan.md) Phase 6 (repair). S1–S5 compiled and hand-tested once (2026-11-09); the second hand test (2026-11-11) revised placement into interactions (D14–D16), see S7.
+**Progress:** All slices are built and hand-tested by the owner. Open before archiving: a separate-client multiplayer check, the owner's look at plated against sealed walls, and the alt-tab kneel retest. Destroyed structures now leave a girder or salvage items, so nothing spawns the wreckage that D9 and the steps below clear. Map: [construction](systems/construction.md). Serves [working-station.md](../milestones/working-station.md) W6 and W1. Takes over [station structural damage](../plans/station_structural_damage.plan.md) Phase 6 (repair).
 
 # Construction, first pass: floors, hull, walls, windows (Nov 2026)
 

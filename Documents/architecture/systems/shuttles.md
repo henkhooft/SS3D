@@ -7,7 +7,7 @@
 
 ## Overview
 
-A shuttle is a moving grid ([shuttles.md](../../design/shuttles.md) §2): one networked root (`ShuttleGrid`) with a `TileMap` of its own under it. The server sends the root's pose once a tick (16 bytes) and nothing for the tiles, items or furniture aboard, whatever their number. It moves in the plane and turns freely about the vertical; the station is map 0 and never moves. Built: flight on a pose the server sets, riders, cargo, air, rooms, power, disposals, docking, clicks and combat, vision and floor visuals. Not built: a helm, thrusters, collisions, and floor decals or painted areas aboard. The emergency shuttle is the one a round flies ([evacuation](evacuation.md)). Why each piece is shaped this way, and which limits were accepted, is in the [plan's decision log](../../plans/shuttle-grids.plan.md).
+A shuttle is a moving grid ([shuttles.md](../../design/shuttles.md) §2): one networked root (`ShuttleGrid`) with a `TileMap` of its own under it. The server sends the root's pose once a tick (16 bytes) and nothing for the tiles, items or furniture aboard, whatever their number. It moves in the plane and turns freely about the vertical; the station is map 0 and never moves. Built: flight on a pose the server sets, riders, cargo, air, rooms, power, disposals, docking, clicks and combat, vision and floor visuals. Not built: a helm, thrusters, collisions, and floor decals or painted areas aboard. The emergency shuttle is the one a round flies ([evacuation](evacuation.md)). Why each piece is shaped this way, and which limits were accepted, is in the [plan's decision log](../../archive/plans/shuttle-grids.plan.md).
 
 **One clock per peer.** `ServerSetFrame` never touches the scene. Every peer, the server too, keeps the poses in a `GridTrack` and draws the grid between them on its own `GridClock`, once a frame at execution order -1000, before anything aboard is drawn. So peers show the hull at different ticks, and **whatever is sent about something aboard names the grid and is relative to it**.
 
@@ -83,4 +83,4 @@ A shuttle is a moving grid ([shuttles.md](../../design/shuttles.md) §2): one ne
 
 ## Related docs
 
-- [shuttle-grids plan](../../plans/shuttle-grids.plan.md)
+- [shuttle-grids plan](../../archive/plans/shuttle-grids.plan.md)

@@ -37,7 +37,7 @@ namespace SS3D.Systems.Inventory.Containers.Editor
 
         private static readonly Target[] Targets =
         {
-            // plans/item-size-weight-balance.plan.md: backpack 4x3 takes Normal (it is a Bulky item itself, so
+            // Documents/archive/plans/item-size-weight-balance.plan.md: backpack 4x3 takes Normal (it is a Bulky item itself, so
             // bags never nest in bags), toolbelt 6x1 Normal but only for tools (the Toolbelt filter, as /tg/'s belt
             // holds only tools: a Normal crowbar fits, a medkit does not; six slots so the engineer's five tools and a
             // crowbar each have one), the doctor's medical belt 5x1 Small and only for Medical items (as /tg/'s medical
