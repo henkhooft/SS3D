@@ -25,8 +25,8 @@ every other cross-cutting system — reusing the material silo instead of a seco
 atmospherics instead of a second gas model — applies here to security instead of gameplay. This doc
 doesn't design a registration screen, a password reset flow, or an email-verification pipeline. It
 delegates identity to an existing, already-verified external account (a platform identity — Steam or
-equivalent), the same way `crafting.md` §3 delegates material stock to an existing silo it doesn't
-redesign.
+equivalent, behind one hub account, §2), the same way `crafting.md` §3 delegates material stock to an
+existing silo it doesn't redesign.
 
 **Accounts are infrastructure a server can require, not a mandate this doc forces everywhere.** A
 server that doesn't require verified identity simply keeps today's client-trusted status quo — an
@@ -51,6 +51,11 @@ content demands" treatment `id-access.md` §4 gives its own cross-cutting access
 if this project ever ships somewhere without the assumed platform, a different verified-identity source
 slots into the same verification step (§3) without changing anything downstream that reads the
 resulting key.
+
+**One account across servers and forks (owner, 2026-12-30).** The stable key belongs to a hub account
+(`hub.md` §6) that the player signs in to *through* one of those platforms. The hub keeps the ID,
+the display name and the total playtime; the platform keeps the password and its security, so the rule
+above still holds. A server checks the hub account rather than each platform itself.
 
 ## 3. Connecting — the verification handshake
 
@@ -128,6 +133,7 @@ No new permanent chrome — verification happens before a player ever sees the l
 | Playtime/job-unlock gating | `lobby.md` §2 |
 | Cross-round job history | `id-access.md` §12 |
 | Server-side config persistence | `round-config.md` §2 (this doc doesn't touch config persistence itself) |
+| Hub account, one identity across forks | `hub.md` §6 |
 | Rejection-message precedent | `networking.md` §5, §6 |
 
 ## 9. Out of scope for this pass
@@ -136,9 +142,8 @@ No new permanent chrome — verification happens before a player ever sees the l
   not fixed here.
 - **A self-built registration, login, or password-recovery system** — deliberately not designed,
   per §2.
-- **Custom per-account display names distinct from the platform identity** — a plausible small
-  addition, not designed here.
-- **Cross-server or cross-fork shared account systems** — out of scope.
+- **Hub accounts beyond the key they supply** — names, alternate accounts, deletion, shared playtime and
+  shared bans are `hub.md` §6–§8.
 - **Payment, purchases, or any monetization tied to accounts** — not this project's concern.
 - **Deeper ban-evasion prevention** (device fingerprinting, hardware IDs, or similar) — a harder
   problem this pass doesn't attempt, per §5's stated honesty about what's actually solved.

@@ -43,6 +43,7 @@ One row per gameplay domain that has, or should eventually have, a design doc. A
 | gravity | [gravity](../design/gravity.md) | [zero-g-liquid](../plans/zero-g-liquid.plan.md) — in-progress; the rest built without an effort | [gravity](systems/gravity.md) — partial |
 | hacking-interface | [hacking-interface](../design/hacking-interface.md) | `Systems/Engineering/` (wire panel, first pass); [engineering-tools](../plans/engineering-tools.plan.md) — in-progress | [machine-interface](systems/machine-interface.md) — partial |
 | health | [health](../design/health.md) | [health plan](../plans/health_implementation_plan.md) — in-progress; [matter-model](2026-12_matter-model.md) — in-progress; [shock-and-downed](../plans/shock-and-downed.plan.md) — shipped (reference); [health-gitbook-parity](../archive/plans/health-gitbook-parity.plan.md) — shipped; [body-presentation-authority](../archive/architecture/2026-07_body-presentation-authority.md), [health-env-feel](../archive/architecture/2026-07_health-env-feel.md), [drag-and-zero-g](../archive/plans/drag-and-zero-g.plan.md) (dragging) — shipped | [health](systems/health.md) — partial; [health-gib](systems/health-gib.md) — partial; [liquids](systems/liquids.md) — partial; [dragging](systems/dragging.md) — partial |
+| hub | [hub](../design/hub.md) | none yet | none yet |
 | hunger | [hunger](../design/hunger.md) | [hunger plan](../plans/hunger.plan.md) — in progress: remote-client check and hand test left | [hunger](systems/hunger.md) |
 | id-access | [id-access](../design/id-access.md) | none yet | [id-access](systems/id-access.md) — partial |
 | inventory-storage | [inventory-storage](../design/inventory-storage.md) | [inventory-storage-redesign](../archive/architecture/2026-07_inventory-storage-redesign.md) — shipped | [inventory](systems/inventory.md) — partial |
@@ -68,7 +69,7 @@ One row per gameplay domain that has, or should eventually have, a design doc. A
 | surgery | [surgery](../design/surgery.md) — draft | none yet | none yet |
 | virology | [virology](../design/virology.md) | [health plan](../plans/health_implementation_plan.md) Phase 9 — pending (live scan built early) | [machine-interface](systems/machine-interface.md) (health scanner only) |
 
-Every design doc is `Status: active` unless its own header says otherwise. Deferred (the design stands, no slice needs it whole yet): ai-cyborgs, cryogenics, pda, player-accounts, virology. Surgery is a draft. The 2026-10 design review is recorded in [REVIEW_2026-10](../design/REVIEW_2026-10.md).
+Every design doc is `Status: active` unless its own header says otherwise. Deferred (the design stands, no slice needs it whole yet): ai-cyborgs, cryogenics, hub, pda, player-accounts, virology. Surgery is a draft. The 2026-10 design review is recorded in [REVIEW_2026-10](../design/REVIEW_2026-10.md).
 
 ## System maps
 

@@ -12,6 +12,8 @@ The screen the game opens to: where a player says who they are, finds a server, 
 
 **Tell the player before they try.** Whether a server is up, full or on another version is shown next to it, before the player clicks. A refusal never fails silently; it comes back to the menu with the reason (`networking.md` §5).
 
+**Later, the front door moves out of the game.** Once servers run their own forks, one build can't hold the menu for all of them. This screen then becomes the launcher (`hub.md` §3), and the game keeps only a plain screen for when it is started by itself. Until then, this doc stands as written.
+
 **The world is the best background.** A menu shown over a live station blurs the real station, because that shows something true. Artwork fills only the moments when there is no world to show.
 
 ## 2. What the menu offers
@@ -111,6 +113,7 @@ When a newer release than the one running exists, the menu shows a **"new versio
 | Sandbox listing and address sharing | `sandbox-server.md` §2 |
 | Name as a claimed identity | `player-accounts.md` §1, §3 |
 | Play locally, building maps | `creative-mode.md` §9 |
+| Launcher, public list and accounts across forks | `hub.md` §3, §4, §6 |
 | Lobby after joining | `lobby.md` |
 | Visual language | `main-hud.md` |
 | Settings screen | Shared with the in-game Escape menu |
@@ -119,7 +122,8 @@ When a newer release than the one running exists, the menu shows a **"new versio
 
 - **Join links** that open the game from a click in Discord. A downloaded zip has no installer to register them.
 - A full **server browser** with discovery, filtering and favourites beyond recent servers.
-- Verified **accounts** and login (`player-accounts.md`).
+- Verified **accounts** and login (`player-accounts.md`, `hub.md` §6).
+- Joining servers that run **another fork** (`hub.md` §3).
 - **Per-image art credits**, until the artists are identified.
 - A live-rendered **station background** behind the menu.
 - Showing round state, gamemode or MOTD before joining.
